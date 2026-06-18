@@ -1,0 +1,26 @@
+package com.tether.app.domain.model
+
+data class Feed(
+    val id: Long,
+    val title: String,
+    val url: String,
+    val link: String,
+    val description: String,
+    val unreadCount: Int = 0
+)
+
+data class Article(
+    val id: Long,
+    val feedId: Long,
+    val title: String,
+    val link: String,
+    val description: String,
+    val content: String?,
+    val pubDate: Long,
+    val imageUrl: String?,
+    val isRead: Boolean = false
+)
+
+enum class ThemeConfig {
+    LIGHT, DARK, OLED
+}

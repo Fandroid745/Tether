@@ -1,0 +1,53 @@
+CREATE TABLE feedEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    url TEXT NOT NULL UNIQUE,
+    link TEXT NOT NULL,
+    description TEXT NOT NULL
+);
+
+CREATE TABLE articleEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    feedId INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    link TEXT NOT NULL UNIQUE,
+    description TEXT NOT NULL,
+    content TEXT,
+    pubDate INTEGER NOT NULL,
+    imageUrl TEXT,
+    isRead INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY(feedId) REFERENCES feedEntity(id) ON DELETE CASCADE
+);
+
+selectAllFeeds:
+SELECT *, (SELECT COUNT(*) FROM articleEntity WHERE feedId = feedEntity.id AND isRead = 0) AS unreadCount
+FROM feedEntity;
+
+insertFeed:
+INSERT OR REPLACE INTO feedEntity(title, url, link, description)
+VALUES (?, ?, ?, ?);
+
+deleteFeed:
+DELETE FROM feedEntity WHERE id = ?;
+
+selectFeedByUrl:
+SELECT * FROM feedEntity WHERE url = ?;
+
+selectAllArticles:
+SELECT * FROM articleEntity ORDER BY pubDate DESC;
+
+selectArticlesByFeed:
+SELECT * FROM articleEntity WHERE feedId = ? ORDER BY pubDate DESC;
+
+selectArticleById:
+SELECT * FROM articleEntity WHERE id = ?;
+
+insertArticle:
+INSERT INTO articleEntity(feedId, title, link, description, content, pubDate, imageUrl, isRead)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(link) DO UPDATE SET
+    description = excluded.description,
+    content = excluded.content;
+
+markArticleRead:
+UPDATE articleEntity SET isRead = 1 WHERE id = ?;
