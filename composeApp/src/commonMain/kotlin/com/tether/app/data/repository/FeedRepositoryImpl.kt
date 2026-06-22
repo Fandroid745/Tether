@@ -148,6 +148,17 @@ class FeedRepositoryImpl(
         database.rssDatabaseQueries.markArticleRead(articleId)
     }
 
+    override suspend fun toggleBookmark(articleId: Long, isBookmarked: Boolean) = withContext(ioDispatcher) {
+        database.rssDatabaseQueries.toggleBookmark(if (isBookmarked) 1L else 0L, articleId)
+    }
+
+    override fun getBookmarkedArticles(): Flow<List<Article>> {
+        return database.rssDatabaseQueries.selectBookmarkedArticles()
+            .asFlow()
+            .mapToList(ioDispatcher)
+            .map { list -> list.map { it.toDomainModel() } }
+    }
+
     override suspend fun importOpml(opmlContent: String): Result<Unit> = withContext(ioDispatcher) {
         try {
             val urlRegex = Regex("""xmlUrl="([^"]+)"""")
@@ -191,6 +202,7 @@ class FeedRepositoryImpl(
         content = content,
         pubDate = pubDate,
         imageUrl = imageUrl,
-        isRead = isRead == 1L
+        isRead = isRead == 1L,
+        isBookmarked = isBookmarked == 1L
     )
 }

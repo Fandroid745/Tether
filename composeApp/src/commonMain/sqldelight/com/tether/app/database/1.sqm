@@ -1,0 +1,1 @@
+ALTER TABLE articleEntity ADD COLUMN isBookmarked INTEGER NOT NULL DEFAULT 0;

@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.Alignment
@@ -26,11 +28,13 @@ import org.koin.compose.koinInject
 fun ArticleReaderScreen(
     article: Article,
     themeViewModel: ThemeViewModel = koinInject(),
+    onToggleBookmark: (Boolean) -> Unit,
     onBackClick: () -> Unit
 ) {
     val themeConfig by themeViewModel.themeConfig.collectAsState()
     val uriHandler = LocalUriHandler.current
     var isReaderMode by remember(article.id) { mutableStateOf(true) }
+    var isBookmarked by remember(article.id) { mutableStateOf(article.isBookmarked) }
 
     val shareHandler = rememberShareHandler()
 
@@ -168,6 +172,19 @@ fun ArticleReaderScreen(
                             ) {
                                 Icon(Icons.Default.Language, contentDescription = "Web View")
                             }
+                        }
+
+                        IconButton(
+                            onClick = {
+                                isBookmarked = !isBookmarked
+                                onToggleBookmark(isBookmarked)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
+                                contentDescription = "Bookmark",
+                                tint = if (isBookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            )
                         }
 
                         FloatingActionButton(

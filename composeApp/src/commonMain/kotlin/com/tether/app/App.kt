@@ -12,6 +12,12 @@ import com.tether.app.ui.feed.FeedListScreen
 import com.tether.app.ui.reader.ArticleReaderScreen
 import com.tether.app.ui.theme.NewsReaderTheme
 import org.koin.compose.koinInject
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
+
+enum class AppScreen {
+    FEED_LIST, SETTINGS, APPEARANCE
+}
 
 @Composable
 fun App() {
@@ -19,7 +25,8 @@ fun App() {
     val feedListViewModel: FeedListViewModel = koinInject()
     val themeConfig by themeViewModel.themeConfig.collectAsState()
     var selectedArticle by remember { mutableStateOf<Article?>(null) }
-    var showSettings by remember { mutableStateOf(false) }
+    
+    val backStack = remember { mutableStateListOf<Any>(AppScreen.FEED_LIST) }
 
     LaunchedEffect(Unit) {
         feedListViewModel.syncAllFeeds()
@@ -34,28 +41,57 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            if (showSettings) {
-                com.tether.app.ui.settings.SettingsScreen(
-                    themeConfig = themeConfig,
-                    onUpdateTheme = { themeViewModel.setThemeConfig(it) },
-                    onBackClick = { showSettings = false }
-                )
-            } else if (selectedArticle == null) {
-                FeedListScreen(
-                    viewModel = feedListViewModel,
-                    onArticleClick = { article ->
-                        selectedArticle = article
-                    },
-                    onSettingsClick = { showSettings = true }
-                )
-            } else {
-                ArticleReaderScreen(
-                    article = selectedArticle!!,
-                    onBackClick = {
+            NavDisplay(
+                backStack = backStack,
+                onBack = { 
+                    if (selectedArticle != null) {
                         selectedArticle = null
+                    } else {
+                        backStack.removeLastOrNull()
                     }
-                )
-            }
+                },
+                entryProvider = { key ->
+                    when (key) {
+                        AppScreen.SETTINGS -> NavEntry(key) {
+                            com.tether.app.ui.settings.SettingsScreen(
+                                onNavigateToAppearance = { backStack.add(AppScreen.APPEARANCE) },
+                                onBackClick = { backStack.removeLastOrNull() }
+                            )
+                        }
+                        AppScreen.APPEARANCE -> NavEntry(key) {
+                            com.tether.app.ui.settings.AppearanceScreen(
+                                themeConfig = themeConfig,
+                                onUpdateTheme = { themeViewModel.setThemeConfig(it) },
+                                onBackClick = { backStack.removeLastOrNull() }
+                            )
+                        }
+                        AppScreen.FEED_LIST -> NavEntry(key) {
+                            if (selectedArticle == null) {
+                                FeedListScreen(
+                                    viewModel = feedListViewModel,
+                                    onArticleClick = { article ->
+                                        selectedArticle = article
+                                    },
+                                    onSettingsClick = { backStack.add(AppScreen.SETTINGS) }
+                                )
+                            } else {
+                                ArticleReaderScreen(
+                                    article = selectedArticle!!,
+                                    onToggleBookmark = { isBookmarked ->
+                                        feedListViewModel.toggleBookmark(selectedArticle!!.id, isBookmarked)
+                                        // Also update the local state article copy
+                                        selectedArticle = selectedArticle!!.copy(isBookmarked = isBookmarked)
+                                    },
+                                    onBackClick = {
+                                        selectedArticle = null
+                                    }
+                                )
+                            }
+                        }
+                        else -> error("Unknown route")
+                    }
+                }
+            )
         }
     }
 }

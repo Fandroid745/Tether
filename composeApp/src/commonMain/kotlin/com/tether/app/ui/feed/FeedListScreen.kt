@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -68,9 +69,21 @@ fun FeedListScreen(
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "All Articles") },
                                 label = { Text("All Articles") },
-                                selected = uiState.selectedFeedId == null,
+                                selected = uiState.selectedFeedId == null && !uiState.showBookmarkedOnly,
                                 onClick = {
                                     viewModel.selectFeed(null)
+                                    scope.launch { drawerState.close() }
+                                }
+                            )
+                        }
+
+                        item {
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Outlined.BookmarkBorder, contentDescription = "Bookmarks") },
+                                label = { Text("Bookmarks") },
+                                selected = uiState.showBookmarkedOnly,
+                                onClick = {
+                                    viewModel.showBookmarks()
                                     scope.launch { drawerState.close() }
                                 }
                             )
@@ -99,7 +112,7 @@ fun FeedListScreen(
                                         overflow = TextOverflow.Ellipsis
                                     ) 
                                 },
-                                selected = uiState.selectedFeedId == feed.id,
+                                selected = uiState.selectedFeedId == feed.id && !uiState.showBookmarkedOnly,
                                 onClick = {
                                     viewModel.selectFeed(feed.id)
                                     scope.launch { drawerState.close() }
@@ -168,7 +181,9 @@ fun FeedListScreen(
             topBar = {
                 TopAppBar(
                     title = {
-                        val activeTitle = if (uiState.selectedFeedId == null) {
+                        val activeTitle = if (uiState.showBookmarkedOnly) {
+                            "Bookmarks"
+                        } else if (uiState.selectedFeedId == null) {
                             "All Articles"
                         } else {
                             uiState.feeds.find { it.id == uiState.selectedFeedId }?.title ?: "Feed"
@@ -383,17 +398,27 @@ fun ArticleItem(article: Article, onClick: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = if (article.isRead) 0.dp else 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = article.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = if (article.isRead) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (article.isBookmarked) {
+                    Icon(
+                        imageVector = Icons.Default.Bookmark,
+                        contentDescription = "Bookmarked",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp).padding(end = 4.dp)
+                    )
                 }
-            )
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (article.isRead) {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
+                )
+            }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = article.description,

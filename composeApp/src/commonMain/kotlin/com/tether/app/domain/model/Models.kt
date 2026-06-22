@@ -18,7 +18,8 @@ data class Article(
     val content: String?,
     val pubDate: Long,
     val imageUrl: String?,
-    val isRead: Boolean = false
+    val isRead: Boolean = false,
+    val isBookmarked: Boolean = false
 )
 
 enum class ThemeMode {

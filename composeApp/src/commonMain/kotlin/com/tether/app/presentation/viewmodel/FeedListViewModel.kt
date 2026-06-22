@@ -18,6 +18,7 @@ data class FeedListUiState(
     val feeds: List<Feed> = emptyList(),
     val articles: List<Article> = emptyList(),
     val selectedFeedId: Long? = null,
+    val showBookmarkedOnly: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -29,20 +30,33 @@ class FeedListViewModel(
     private val _isLoading = MutableStateFlow(false)
     private val _error = MutableStateFlow<String?>(null)
     private val _selectedFeedId = MutableStateFlow<Long?>(null)
+    private val _showBookmarkedOnly = MutableStateFlow(false)
 
     val uiState: StateFlow<FeedListUiState> = combine(
         feedRepository.getAllFeeds(),
         feedRepository.getAllArticles(),
         _selectedFeedId,
+        _showBookmarkedOnly,
         _isLoading,
         _error
-    ) { feeds, articles, selectedFeed, isLoading, error ->
-        val filteredArticles = if (selectedFeed == null) {
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val feeds = values[0] as List<Feed>
+        @Suppress("UNCHECKED_CAST")
+        val articles = values[1] as List<Article>
+        val selectedFeed = values[2] as Long?
+        val showBookmarkedOnly = values[3] as Boolean
+        val isLoading = values[4] as Boolean
+        val error = values[5] as String?
+
+        val filteredArticles = if (showBookmarkedOnly) {
+            articles.filter { it.isBookmarked }
+        } else if (selectedFeed == null) {
             articles
         } else {
             articles.filter { it.feedId == selectedFeed }
         }
-        FeedListUiState(feeds, filteredArticles, selectedFeed, isLoading, error)
+        FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -51,6 +65,12 @@ class FeedListViewModel(
 
     fun selectFeed(feedId: Long?) {
         _selectedFeedId.update { feedId }
+        _showBookmarkedOnly.update { false }
+    }
+
+    fun showBookmarks() {
+        _selectedFeedId.update { null }
+        _showBookmarkedOnly.update { true }
     }
 
     fun addFeed(url: String) {
@@ -83,6 +103,12 @@ class FeedListViewModel(
     fun markArticleAsRead(articleId: Long) {
         viewModelScope.launch {
             feedRepository.markArticleAsRead(articleId)
+        }
+    }
+
+    fun toggleBookmark(articleId: Long, isBookmarked: Boolean) {
+        viewModelScope.launch {
+            feedRepository.toggleBookmark(articleId, isBookmarked)
         }
     }
     

@@ -15,6 +15,8 @@ interface FeedRepository {
     suspend fun syncFeed(feed: Feed): Result<Unit>
     suspend fun syncAllFeeds(): Result<Unit>
     suspend fun markArticleAsRead(articleId: Long)
+    suspend fun toggleBookmark(articleId: Long, isBookmarked: Boolean)
+    fun getBookmarkedArticles(): Flow<List<Article>>
     suspend fun importOpml(opmlContent: String): Result<Unit>
     suspend fun exportOpml(): String
 }

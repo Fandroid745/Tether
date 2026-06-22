@@ -16,6 +16,7 @@ CREATE TABLE articleEntity (
     pubDate INTEGER NOT NULL,
     imageUrl TEXT,
     isRead INTEGER NOT NULL DEFAULT 0,
+    isBookmarked INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(feedId) REFERENCES feedEntity(id) ON DELETE CASCADE
 );
 
@@ -42,6 +43,9 @@ SELECT * FROM articleEntity WHERE feedId = ? ORDER BY pubDate DESC;
 selectArticleById:
 SELECT * FROM articleEntity WHERE id = ?;
 
+selectBookmarkedArticles:
+SELECT * FROM articleEntity WHERE isBookmarked = 1 ORDER BY pubDate DESC;
+
 insertArticle:
 INSERT INTO articleEntity(feedId, title, link, description, content, pubDate, imageUrl, isRead)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -51,3 +55,6 @@ ON CONFLICT(link) DO UPDATE SET
 
 markArticleRead:
 UPDATE articleEntity SET isRead = 1 WHERE id = ?;
+
+toggleBookmark:
+UPDATE articleEntity SET isBookmarked = ? WHERE id = ?;
