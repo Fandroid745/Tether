@@ -13,7 +13,7 @@ class ThemeRepositoryImpl(
 ) : ThemeRepository {
     private val flowSettings = settings.toFlowSettings()
 
-    override val themeConfig: Flow<ThemeConfig> = flowSettings.getStringFlow("theme_config", ThemeConfig.LIGHT.name)
+    override val themeConfig: Flow<ThemeConfig> = flowSettings.getStringFlow("theme_config", ThemeConfig.SYSTEM_DEFAULT.name)
         .map { ThemeConfig.valueOf(it) }
 
     override suspend fun setThemeConfig(config: ThemeConfig) {

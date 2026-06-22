@@ -68,7 +68,12 @@ fun NewsReaderTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val isDark = themeConfig == ThemeConfig.DARK || themeConfig == ThemeConfig.OLED
+    val isSystemDark = isSystemInDarkTheme()
+    val isDark = when (themeConfig) {
+        ThemeConfig.DARK, ThemeConfig.OLED -> true
+        ThemeConfig.LIGHT -> false
+        ThemeConfig.SYSTEM_DEFAULT -> isSystemDark
+    }
     
     val dynamicScheme = if (dynamicColor) getDynamicColorScheme(isDark) else null
 
@@ -76,6 +81,7 @@ fun NewsReaderTheme(
         ThemeConfig.LIGHT -> LightColors
         ThemeConfig.DARK -> DarkColors
         ThemeConfig.OLED -> OledColors
+        ThemeConfig.SYSTEM_DEFAULT -> if (isSystemDark) DarkColors else LightColors
     }
     
     // OLED theme should force absolute black background even if dynamic colors are active

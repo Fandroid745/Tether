@@ -19,45 +19,16 @@ actual fun ReaderWebView(
     themeConfig: ThemeConfig,
     modifier: Modifier
 ) {
-    val (bgColor, textColor) = when (themeConfig) {
-        ThemeConfig.LIGHT -> "#ffffff" to "#1c1b1f"
-        ThemeConfig.DARK -> "#121212" to "#e6e1e5"
-        ThemeConfig.OLED -> "#000000" to "#ffffff"
-    }
-
-    val linkColor = when (themeConfig) {
-        ThemeConfig.LIGHT -> "#6750a4"
-        else -> "#d0bcff"
+    val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val bgColor = when (themeConfig) {
+        ThemeConfig.LIGHT -> "#ffffff"
+        ThemeConfig.DARK -> "#121212"
+        ThemeConfig.OLED -> "#000000"
+        ThemeConfig.SYSTEM_DEFAULT -> if (isSystemDark) "#121212" else "#ffffff"
     }
 
     val javaBgColor = java.awt.Color.decode(bgColor)
-    val javaTextColor = java.awt.Color.decode(textColor)
-
-    val styledHtml = """
-        <html>
-        <head>
-            <style>
-                body {
-                    font-family: sans-serif;
-                    line-height: 1.6;
-                    padding: 16px;
-                    color: $textColor;
-                    background-color: $bgColor;
-                }
-                a {
-                    color: $linkColor;
-                }
-                img {
-                    max-width: 100%;
-                    height: auto;
-                }
-            </style>
-        </head>
-        <body>
-            $contentHtml
-        </body>
-        </html>
-    """.trimIndent()
+    // Removed redundant HTML wrapper, contentHtml is already fully styled in common module
 
     val isUrl = isWebViewMode
     if (isUrl) {
@@ -102,10 +73,9 @@ actual fun ReaderWebView(
             factory = {
                 val editorPane = JEditorPane().apply {
                     contentType = "text/html"
-                    text = styledHtml
+                    text = contentHtml
                     isEditable = false
                     background = javaBgColor
-                    foreground = javaTextColor
                 }
                 JScrollPane(editorPane).apply {
                     background = javaBgColor
@@ -116,8 +86,7 @@ actual fun ReaderWebView(
             update = { scrollPane ->
                 val editorPane = scrollPane.viewport.view as JEditorPane
                 editorPane.background = javaBgColor
-                editorPane.foreground = javaTextColor
-                editorPane.text = styledHtml
+                editorPane.text = contentHtml
                 scrollPane.background = javaBgColor
                 scrollPane.viewport.background = javaBgColor
             },

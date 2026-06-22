@@ -22,5 +22,5 @@ data class Article(
 )
 
 enum class ThemeConfig {
-    LIGHT, DARK, OLED
+    SYSTEM_DEFAULT, LIGHT, DARK, OLED
 }

@@ -15,44 +15,7 @@ actual fun ReaderWebView(
     themeConfig: ThemeConfig,
     modifier: Modifier
 ) {
-    val (bgColor, textColor) = when (themeConfig) {
-        ThemeConfig.LIGHT -> "#ffffff" to "#1c1b1f"
-        ThemeConfig.DARK -> "#121212" to "#e6e1e5"
-        ThemeConfig.OLED -> "#000000" to "#ffffff"
-    }
-
-    val linkColor = when (themeConfig) {
-        ThemeConfig.LIGHT -> "#6750a4"
-        else -> "#d0bcff"
-    }
-
-    val styledHtml = """
-        <html>
-        <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <style>
-                body {
-                    font-family: sans-serif;
-                    line-height: 1.6;
-                    padding: 16px;
-                    color: $textColor;
-                    background-color: $bgColor;
-                }
-                a {
-                    color: $linkColor;
-                }
-                img {
-                    max-width: 100%;
-                    height: auto;
-                    border-radius: 8px;
-                }
-            </style>
-        </head>
-        <body>
-            $contentHtml
-        </body>
-        </html>
-    """.trimIndent()
+    // Removed redundant HTML wrapper, contentHtml is already fully styled in common module
 
     AndroidView(
         factory = { context ->
@@ -75,7 +38,7 @@ actual fun ReaderWebView(
                 if (isUrl) {
                     webView.loadUrl(contentHtml)
                 } else {
-                    webView.loadDataWithBaseURL("about:blank", styledHtml, "text/html", "UTF-8", null)
+                    webView.loadDataWithBaseURL("about:blank", contentHtml, "text/html", "UTF-8", null)
                 }
             }
         },
