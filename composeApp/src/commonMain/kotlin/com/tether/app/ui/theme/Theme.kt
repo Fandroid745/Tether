@@ -83,7 +83,7 @@ fun NewsReaderTheme(
     // Apply seed color if dynamic color is off and seed is provided
     if (!themeConfig.useDynamicColor && themeConfig.seedColorHex != null) {
         try {
-            val seedColor = Color(themeConfig.seedColorHex.toLong(16) or 0xFF000000)
+            val seedColor = Color(themeConfig.seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
             // Simplified custom color injection for now by overriding primary and containers
             colorScheme = colorScheme.copy(
                 primary = seedColor,
