@@ -21,6 +21,13 @@ data class Article(
     val isRead: Boolean = false
 )
 
-enum class ThemeConfig {
-    SYSTEM_DEFAULT, LIGHT, DARK, OLED
+enum class ThemeMode {
+    SYSTEM_DEFAULT, LIGHT, DARK
 }
+
+data class ThemeConfig(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM_DEFAULT,
+    val useDynamicColor: Boolean = true,
+    val useBlackTheme: Boolean = false,
+    val seedColorHex: String? = null
+)

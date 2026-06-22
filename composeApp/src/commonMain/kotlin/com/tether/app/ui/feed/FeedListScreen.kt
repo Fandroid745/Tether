@@ -25,8 +25,8 @@ import org.koin.compose.koinInject
 @Composable
 fun FeedListScreen(
     viewModel: FeedListViewModel = koinInject(),
-    themeViewModel: com.tether.app.presentation.viewmodel.ThemeViewModel = koinInject(),
-    onArticleClick: (Article) -> Unit
+    onArticleClick: (Article) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -37,7 +37,6 @@ fun FeedListScreen(
     var showImportDialog by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var opmlExportContent by remember { mutableStateOf("") }
-    var showMenu by remember { mutableStateOf(false) }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -185,34 +184,8 @@ fun FeedListScreen(
                         IconButton(onClick = { viewModel.syncAllFeeds() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "Sync")
                         }
-                        IconButton(onClick = { showMenu = true }) {
+                        IconButton(onClick = onSettingsClick) {
                             Icon(Icons.Default.Settings, contentDescription = "Settings")
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Theme: Light") },
-                                onClick = { 
-                                    themeViewModel.setThemeConfig(com.tether.app.domain.model.ThemeConfig.LIGHT)
-                                    showMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Theme: Dark") },
-                                onClick = { 
-                                    themeViewModel.setThemeConfig(com.tether.app.domain.model.ThemeConfig.DARK)
-                                    showMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Theme: OLED") },
-                                onClick = { 
-                                    themeViewModel.setThemeConfig(com.tether.app.domain.model.ThemeConfig.OLED)
-                                    showMenu = false
-                                }
-                            )
                         }
                     }
                 )

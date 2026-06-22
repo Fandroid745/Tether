@@ -6,6 +6,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import com.tether.app.domain.model.ThemeConfig
+import com.tether.app.domain.model.ThemeMode
+import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
     primary = md_theme_light_primary,
@@ -65,27 +67,36 @@ private val OledColors = DarkColors.copy(
 @Composable
 fun NewsReaderTheme(
     themeConfig: ThemeConfig,
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val isSystemDark = isSystemInDarkTheme()
-    val isDark = when (themeConfig) {
-        ThemeConfig.DARK, ThemeConfig.OLED -> true
-        ThemeConfig.LIGHT -> false
-        ThemeConfig.SYSTEM_DEFAULT -> isSystemDark
+    val isDark = when (themeConfig.themeMode) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM_DEFAULT -> isSystemDark
     }
     
-    val dynamicScheme = if (dynamicColor) getDynamicColorScheme(isDark) else null
+    val dynamicScheme = if (themeConfig.useDynamicColor) getDynamicColorScheme(isDark) else null
 
-    var colorScheme = dynamicScheme ?: when (themeConfig) {
-        ThemeConfig.LIGHT -> LightColors
-        ThemeConfig.DARK -> DarkColors
-        ThemeConfig.OLED -> OledColors
-        ThemeConfig.SYSTEM_DEFAULT -> if (isSystemDark) DarkColors else LightColors
-    }
+    var colorScheme = dynamicScheme ?: if (isDark) DarkColors else LightColors
     
-    // OLED theme should force absolute black background even if dynamic colors are active
-    if (themeConfig == ThemeConfig.OLED) {
+    // Apply seed color if dynamic color is off and seed is provided
+    if (!themeConfig.useDynamicColor && themeConfig.seedColorHex != null) {
+        try {
+            val seedColor = Color(themeConfig.seedColorHex.toLong(16) or 0xFF000000)
+            // Simplified custom color injection for now by overriding primary and containers
+            colorScheme = colorScheme.copy(
+                primary = seedColor,
+                primaryContainer = seedColor.copy(alpha = 0.3f),
+                secondaryContainer = seedColor.copy(alpha = 0.2f)
+            )
+        } catch (e: Exception) {
+            // fallback
+        }
+    }
+
+    // OLED theme should force absolute black background if useBlackTheme is true and we are in dark mode
+    if (isDark && themeConfig.useBlackTheme) {
         colorScheme = colorScheme.copy(
             background = md_theme_oled_background,
             surface = md_theme_oled_surface

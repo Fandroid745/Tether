@@ -20,11 +20,17 @@ actual fun ReaderWebView(
     modifier: Modifier
 ) {
     val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
-    val bgColor = when (themeConfig) {
-        ThemeConfig.LIGHT -> "#ffffff"
-        ThemeConfig.DARK -> "#121212"
-        ThemeConfig.OLED -> "#000000"
-        ThemeConfig.SYSTEM_DEFAULT -> if (isSystemDark) "#121212" else "#ffffff"
+    val isDark = when (themeConfig.themeMode) {
+        com.tether.app.domain.model.ThemeMode.DARK -> true
+        com.tether.app.domain.model.ThemeMode.LIGHT -> false
+        com.tether.app.domain.model.ThemeMode.SYSTEM_DEFAULT -> isSystemDark
+    }
+    val bgColor = if (isDark && themeConfig.useBlackTheme) {
+        "#000000"
+    } else if (isDark) {
+        "#121212"
+    } else {
+        "#ffffff"
     }
 
     val javaBgColor = java.awt.Color.decode(bgColor)

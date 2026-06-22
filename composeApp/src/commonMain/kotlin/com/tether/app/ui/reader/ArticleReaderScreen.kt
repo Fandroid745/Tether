@@ -63,13 +63,16 @@ fun ArticleReaderScreen(
                 }
             }
 
-            val isDarkTheme = when (themeConfig) {
-                ThemeConfig.DARK, ThemeConfig.OLED -> true
-                ThemeConfig.LIGHT -> false
-                ThemeConfig.SYSTEM_DEFAULT -> isSystemInDarkTheme()
+            val isDarkTheme = when (themeConfig.themeMode) {
+                com.tether.app.domain.model.ThemeMode.DARK -> true
+                com.tether.app.domain.model.ThemeMode.LIGHT -> false
+                com.tether.app.domain.model.ThemeMode.SYSTEM_DEFAULT -> isSystemInDarkTheme()
             }
+            
+            // Re-evaluate if OLED true
+            val isOled = isDarkTheme && themeConfig.useBlackTheme
             val textColor = if (isDarkTheme) "#E2E2E2" else "#1A1C18"
-            val bgColor = if (isDarkTheme) "#121311" else "#FCFDF6"
+            val bgColor = if (isOled) "#000000" else if (isDarkTheme) "#121311" else "#FCFDF6"
             val linkColor = if (isDarkTheme) "#9DCC96" else "#386634"
             val codeBgColor = if (isDarkTheme) "#2A2D2A" else "#E5EBE0"
             val quoteColor = if (isDarkTheme) "#A0A0A0" else "#555555"

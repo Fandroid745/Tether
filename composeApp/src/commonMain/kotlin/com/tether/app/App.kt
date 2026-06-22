@@ -19,6 +19,7 @@ fun App() {
     val feedListViewModel: FeedListViewModel = koinInject()
     val themeConfig by themeViewModel.themeConfig.collectAsState()
     var selectedArticle by remember { mutableStateOf<Article?>(null) }
+    var showSettings by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         feedListViewModel.syncAllFeeds()
@@ -33,12 +34,19 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            if (selectedArticle == null) {
+            if (showSettings) {
+                com.tether.app.ui.settings.SettingsScreen(
+                    themeConfig = themeConfig,
+                    onUpdateTheme = { themeViewModel.setThemeConfig(it) },
+                    onBackClick = { showSettings = false }
+                )
+            } else if (selectedArticle == null) {
                 FeedListScreen(
                     viewModel = feedListViewModel,
                     onArticleClick = { article ->
                         selectedArticle = article
-                    }
+                    },
+                    onSettingsClick = { showSettings = true }
                 )
             } else {
                 ArticleReaderScreen(

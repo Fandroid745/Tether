@@ -17,7 +17,7 @@ class ThemeViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ThemeConfig.SYSTEM_DEFAULT
+            initialValue = ThemeConfig()
         )
 
     fun setThemeConfig(config: ThemeConfig) {
