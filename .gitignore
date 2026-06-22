@@ -18,3 +18,7 @@ local.properties
 composeApp/build/
 .kotlin/
 composeApp/.cxx/
+
+# Local databases
+local_RssDatabase.db
+*.db
