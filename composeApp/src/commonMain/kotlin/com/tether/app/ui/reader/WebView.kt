@@ -10,5 +10,6 @@ expect fun ReaderWebView(
     contentHtml: String,
     isWebViewMode: Boolean,
     themeConfig: ThemeConfig,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPageLoaded: () -> Unit = {}
 )

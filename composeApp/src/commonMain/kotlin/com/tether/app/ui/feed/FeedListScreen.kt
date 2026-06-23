@@ -15,12 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.tether.app.domain.model.Article
 import com.tether.app.presentation.viewmodel.FeedListUiState
 import com.tether.app.presentation.viewmodel.FeedListViewModel
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import androidx.compose.animation.core.*
+import androidx.compose.ui.draw.rotate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +45,7 @@ fun FeedListScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
+        gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             ModalDrawerSheet {
                 Column(
@@ -175,8 +180,18 @@ fun FeedListScreen(
                     }
                 }
             }
-        }
+    }
     ) {
+        val infiniteTransition = rememberInfiniteTransition()
+        val rotationAngle by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            )
+        )
+
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -206,14 +221,27 @@ fun FeedListScreen(
                 )
             },
             floatingActionButton = {
-                FloatingActionButton(onClick = { showAddFeedDialog = true }) {
+                FloatingActionButton(
+                    onClick = { showAddFeedDialog = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
                     Icon(Icons.Default.Add, contentDescription = "Add Feed")
                 }
             }
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    CircularProgressIndicator(
+                        progress = 0.75f,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(48.dp)
+                            .rotate(rotationAngle),
+                        color = MaterialTheme.colorScheme.primary,
+                        strokeWidth = 4.dp,
+                        strokeCap = StrokeCap.Round
+                    )
                 }
 
                 if (uiState.articles.isEmpty() && !uiState.isLoading) {
@@ -389,13 +417,9 @@ fun ArticleItem(article: Article, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = if (article.isRead) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            }
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (article.isRead) 0.dp else 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -410,13 +434,10 @@ fun ArticleItem(article: Article, onClick: () -> Unit) {
                 Text(
                     text = article.title,
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (article.isRead) FontWeight.Normal else FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (article.isRead) {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
@@ -425,11 +446,7 @@ fun ArticleItem(article: Article, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                color = if (article.isRead) {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

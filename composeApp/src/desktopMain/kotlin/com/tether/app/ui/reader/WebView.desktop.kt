@@ -17,7 +17,8 @@ actual fun ReaderWebView(
     contentHtml: String,
     isWebViewMode: Boolean,
     themeConfig: ThemeConfig,
-    modifier: Modifier
+    modifier: Modifier,
+    onPageLoaded: () -> Unit
 ) {
     val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val isDark = when (themeConfig.themeMode) {
@@ -87,6 +88,9 @@ actual fun ReaderWebView(
                     background = javaBgColor
                     viewport.background = javaBgColor
                     border = null
+                }.also {
+                    // Swing components initialize instantly
+                    onPageLoaded()
                 }
             },
             update = { scrollPane ->

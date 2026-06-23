@@ -13,14 +13,21 @@ actual fun ReaderWebView(
     contentHtml: String,
     isWebViewMode: Boolean,
     themeConfig: ThemeConfig,
-    modifier: Modifier
+    modifier: Modifier,
+    onPageLoaded: () -> Unit
 ) {
     // Removed redundant HTML wrapper, contentHtml is already fully styled in common module
 
     AndroidView(
         factory = { context ->
-            WebView(context).apply {
-                webViewClient = WebViewClient()
+            android.webkit.WebView(context).apply {
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        onPageLoaded()
+                    }
+                }
             }
         },
         update = { webView ->

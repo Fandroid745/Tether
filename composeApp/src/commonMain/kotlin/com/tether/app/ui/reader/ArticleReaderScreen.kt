@@ -1,6 +1,7 @@
 package com.tether.app.ui.reader
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -15,11 +16,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.tether.app.domain.model.Article
 import com.tether.app.domain.model.ThemeConfig
+import com.tether.app.domain.model.ThemeMode
+import com.tether.app.data.network.RssFetcher
+import com.tether.app.domain.ArticleExtractor
 import com.tether.app.presentation.viewmodel.ThemeViewModel
+import androidx.compose.animation.core.*
+import androidx.compose.ui.draw.rotate
 import com.tether.app.utils.rememberShareHandler
 import org.koin.compose.koinInject
 
@@ -38,7 +46,21 @@ fun ArticleReaderScreen(
 
     val shareHandler = rememberShareHandler()
 
-    Scaffold { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { },
+                navigationIcon = {
+                    FilledIconButton(onClick = onBackClick, modifier = Modifier.padding(start = 8.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -46,7 +68,24 @@ fun ArticleReaderScreen(
         ) {
             var extractedContent by remember { mutableStateOf<String?>(null) }
             var isExtracting by remember { mutableStateOf(false) }
-            val rssFetcher: com.tether.app.data.network.RssFetcher = koinInject()
+            var isWebViewLoading by remember { mutableStateOf(true) }
+            val rssFetcher: RssFetcher = koinInject()
+
+            val infiniteTransition = rememberInfiniteTransition()
+            val rotationAngle by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1000, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                )
+            )
+
+            LaunchedEffect(article.id) {
+                isWebViewLoading = true
+                kotlinx.coroutines.delay(800) // Mask the native WebView render flash
+                isWebViewLoading = false
+            }
             
             LaunchedEffect(isReaderMode, article.id) {
                 if (isReaderMode) {
@@ -56,7 +95,7 @@ fun ArticleReaderScreen(
                         isExtracting = true
                         try {
                             val html = rssFetcher.fetchHtml(article.link)
-                            val extractor = com.tether.app.domain.ArticleExtractor()
+                            val extractor = ArticleExtractor()
                             extractedContent = extractor.extractContent(article.link, html)
                         } catch (e: Exception) {
                             extractedContent = null
@@ -68,18 +107,28 @@ fun ArticleReaderScreen(
             }
 
             val isDarkTheme = when (themeConfig.themeMode) {
-                com.tether.app.domain.model.ThemeMode.DARK -> true
-                com.tether.app.domain.model.ThemeMode.LIGHT -> false
-                com.tether.app.domain.model.ThemeMode.SYSTEM_DEFAULT -> isSystemInDarkTheme()
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+                ThemeMode.SYSTEM_DEFAULT -> isSystemInDarkTheme()
             }
+            
+            // Helper function to convert Compose Color to CSS hex
+            fun Color.toCssHex(): String {
+                val r = (red * 255).toInt().toString(16).padStart(2, '0')
+                val g = (green * 255).toInt().toString(16).padStart(2, '0')
+                val b = (blue * 255).toInt().toString(16).padStart(2, '0')
+                return "#$r$g$b"
+            }
+            
+            val colorScheme = MaterialTheme.colorScheme
             
             // Re-evaluate if OLED true
             val isOled = isDarkTheme && themeConfig.useBlackTheme
-            val textColor = if (isDarkTheme) "#E2E2E2" else "#1A1C18"
-            val bgColor = if (isOled) "#000000" else if (isDarkTheme) "#121311" else "#FCFDF6"
-            val linkColor = if (isDarkTheme) "#9DCC96" else "#386634"
-            val codeBgColor = if (isDarkTheme) "#2A2D2A" else "#E5EBE0"
-            val quoteColor = if (isDarkTheme) "#A0A0A0" else "#555555"
+            val textColor = colorScheme.onBackground.toCssHex()
+            val bgColor = if (isOled) "#000000" else colorScheme.background.toCssHex()
+            val linkColor = colorScheme.primary.toCssHex()
+            val codeBgColor = colorScheme.surfaceVariant.toCssHex()
+            val quoteColor = colorScheme.onSurfaceVariant.toCssHex()
 
             val rawHtml = if (isReaderMode) {
                 extractedContent ?: article.content.takeIf { !it.isNullOrBlank() }
@@ -129,13 +178,28 @@ fun ArticleReaderScreen(
                     contentHtml = contentHtml,
                     isWebViewMode = !isReaderMode,
                     themeConfig = themeConfig,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .offset(x = if (isExtracting || isWebViewLoading) 10000.dp else 0.dp)
                 )
-                if (isExtracting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(48.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+
+                if (isExtracting || isWebViewLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background), 
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            progress = 0.75f,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .rotate(rotationAngle),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 4.dp,
+                            strokeCap = StrokeCap.Round
+                        )
+                    }
                 }
 
                 // Material 3 Expressive Floating Toolbar
@@ -152,10 +216,6 @@ fun ArticleReaderScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        IconButton(onClick = onBackClick) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
-                        
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -194,37 +254,6 @@ fun ArticleReaderScreen(
                             elevation = FloatingActionButtonDefaults.elevation(0.dp)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = "Share")
-                        }
-                    }
-                }
-            }
-            if (isReaderMode && article.content.isNullOrBlank()) {
-                ElevatedCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "This feed only provides a summary or description.",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            FilledTonalButton(onClick = { isReaderMode = false }) {
-                                Text("Load Web View")
-                            }
-                            OutlinedButton(onClick = { uriHandler.openUri(article.link) }) {
-                                Text("Open in Browser")
-                            }
                         }
                     }
                 }

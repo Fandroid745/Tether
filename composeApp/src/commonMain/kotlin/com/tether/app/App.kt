@@ -14,6 +14,12 @@ import com.tether.app.ui.theme.NewsReaderTheme
 import org.koin.compose.koinInject
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 
 enum class AppScreen {
     FEED_LIST, SETTINGS, APPEARANCE
@@ -41,6 +47,14 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
+            BackHandler(enabled = backStack.size > 1 || selectedArticle != null) {
+                if (selectedArticle != null) {
+                    selectedArticle = null
+                } else {
+                    backStack.removeLastOrNull()
+                }
+            }
+
             NavDisplay(
                 backStack = backStack,
                 onBack = { 
@@ -66,26 +80,33 @@ fun App() {
                             )
                         }
                         AppScreen.FEED_LIST -> NavEntry(key) {
-                            if (selectedArticle == null) {
-                                FeedListScreen(
-                                    viewModel = feedListViewModel,
-                                    onArticleClick = { article ->
-                                        selectedArticle = article
-                                    },
-                                    onSettingsClick = { backStack.add(AppScreen.SETTINGS) }
-                                )
-                            } else {
-                                ArticleReaderScreen(
-                                    article = selectedArticle!!,
-                                    onToggleBookmark = { isBookmarked ->
-                                        feedListViewModel.toggleBookmark(selectedArticle!!.id, isBookmarked)
-                                        // Also update the local state article copy
-                                        selectedArticle = selectedArticle!!.copy(isBookmarked = isBookmarked)
-                                    },
-                                    onBackClick = {
-                                        selectedArticle = null
-                                    }
-                                )
+                            AnimatedContent(
+                                targetState = selectedArticle,
+                                transitionSpec = {
+                                    fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                                }
+                            ) { article ->
+                                if (article == null) {
+                                    FeedListScreen(
+                                        viewModel = feedListViewModel,
+                                        onArticleClick = { clickedArticle ->
+                                            selectedArticle = clickedArticle
+                                        },
+                                        onSettingsClick = { backStack.add(AppScreen.SETTINGS) }
+                                    )
+                                } else {
+                                    ArticleReaderScreen(
+                                        article = article,
+                                        onToggleBookmark = { isBookmarked ->
+                                            feedListViewModel.toggleBookmark(article.id, isBookmarked)
+                                            // Also update the local state article copy
+                                            selectedArticle = article.copy(isBookmarked = isBookmarked)
+                                        },
+                                        onBackClick = {
+                                            selectedArticle = null
+                                        }
+                                    )
+                                }
                             }
                         }
                         else -> error("Unknown route")
