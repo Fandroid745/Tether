@@ -3,7 +3,22 @@
     android:height="108dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Back card stroke -->
     <path
-        android:fillColor="#000000"
-        android:pathData="M4,4.44v2.83c7.03,0 12.73,5.7 12.73,12.73h2.83c0,-8.59 -6.97,-15.56 -15.56,-15.56zM4,11.1v2.83c3.35,0 6.07,2.72 6.07,6.07h2.83c0,-4.91 -3.99,-8.9 -8.9,-8.9zM6.18,17.82m-2.18,0a2.18,2.18 0,1 1,4.36 0a2.18,2.18 0,1 1,-4.36 0" />
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M 8,8 L 8,6 C 8,4.9 8.9,4 10,4 L 20,4 C 21.1,4 22,4.9 22,6 L 22,16 C 22,17.1 21.1,18 20,18 L 18,18" />
+        
+    <!-- Front card stroke -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M 6,8 L 16,8 C 17.1,8 18,8.9 18,10 L 18,20 C 18,21.1 17.1,22 16,22 L 6,22 C 4.9,22 4,21.1 4,20 L 4,10 C 4,8.9 4.9,8 6,8 Z" />
+        
+    <!-- Text Lines -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 7,12 L 15,12 L 15,14 L 7,14 Z M 7,16 L 12,16 L 12,18 L 7,18 Z" />
 </vector>
