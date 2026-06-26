@@ -50,4 +50,17 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_oled">OLED Dark</string>
     <string name="theme_oled_desc">Pure black background for OLED screens</string>
+    
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_title_1">Take Back Your News</string>
+    <string name="onboarding_desc_1">Tired of algorithms deciding what you see? Tether is an RSS reader—it brings your favorite sites directly to you, instantly.</string>
+    <string name="onboarding_title_2">You Are In Control</string>
+    <string name="onboarding_desc_2">Subscribe directly to any website. You get every single post in chronological order. No algorithmic filtering, no hidden agendas.</string>
+    <string name="onboarding_title_3">Distraction-Free</string>
+    <string name="onboarding_desc_3">Say goodbye to annoying pop-ups and cluttered pages. Tether extracts the pure story for a beautiful, clean reading experience.</string>
+    <string name="onboarding_title_4">Read Anywhere, Offline</string>
+    <string name="onboarding_desc_4">Your feed is automatically downloaded to your device. Enjoy your articles on a plane, subway, or completely off the grid.</string>
 </resources>

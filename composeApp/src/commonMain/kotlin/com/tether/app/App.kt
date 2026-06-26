@@ -13,15 +13,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import com.russhwolf.settings.ObservableSettings
 import com.tether.app.domain.model.Article
 import com.tether.app.presentation.viewmodel.FeedListViewModel
 import com.tether.app.presentation.viewmodel.ThemeViewModel
 import com.tether.app.ui.feed.FeedListScreen
+import com.tether.app.ui.onboarding.OnboardingScreen
 import com.tether.app.ui.reader.ArticleReaderScreen
 import com.tether.app.ui.theme.NewsReaderTheme
+import com.tether.app.utils.isMobilePlatform
 import org.koin.compose.koinInject
 
 enum class AppScreen {
+    ONBOARDING,
     FEED_LIST,
     SETTINGS,
     APPEARANCE,
@@ -34,7 +38,11 @@ fun App() {
     val themeConfig by themeViewModel.themeConfig.collectAsState()
     var selectedArticle by remember { mutableStateOf<Article?>(null) }
 
-    val backStack = remember { mutableStateListOf<Any>(AppScreen.FEED_LIST) }
+    val settings: ObservableSettings = koinInject()
+    var hasCompletedOnboarding by remember { mutableStateOf(settings.getBoolean("onboarding_completed", false)) }
+
+    val initialScreen = if (hasCompletedOnboarding || !isMobilePlatform()) AppScreen.FEED_LIST else AppScreen.ONBOARDING
+    val backStack = remember { mutableStateListOf<Any>(initialScreen) }
 
     LaunchedEffect(Unit) {
         feedListViewModel.syncAllFeeds()
@@ -68,6 +76,17 @@ fun App() {
                 },
                 entryProvider = { key ->
                     when (key) {
+                        AppScreen.ONBOARDING ->
+                            NavEntry(key) {
+                                OnboardingScreen(
+                                    onFinishOnboarding = {
+                                        settings.putBoolean("onboarding_completed", true)
+                                        hasCompletedOnboarding = true
+                                        backStack.clear()
+                                        backStack.add(AppScreen.FEED_LIST)
+                                    },
+                                )
+                            }
                         AppScreen.SETTINGS ->
                             NavEntry(key) {
                                 com.tether.app.ui.settings.SettingsScreen(
