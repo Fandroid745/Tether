@@ -20,7 +20,8 @@ data class FeedListUiState(
     val selectedFeedId: Long? = null,
     val showBookmarkedOnly: Boolean = false,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val searchQuery: String = ""
 )
 
 class FeedListViewModel(
@@ -31,6 +32,7 @@ class FeedListViewModel(
     private val _error = MutableStateFlow<String?>(null)
     private val _selectedFeedId = MutableStateFlow<Long?>(null)
     private val _showBookmarkedOnly = MutableStateFlow(false)
+    private val _searchQuery = MutableStateFlow("")
 
     val uiState: StateFlow<FeedListUiState> = combine(
         feedRepository.getAllFeeds(),
@@ -38,7 +40,8 @@ class FeedListViewModel(
         _selectedFeedId,
         _showBookmarkedOnly,
         _isLoading,
-        _error
+        _error,
+        _searchQuery
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val feeds = values[0] as List<Feed>
@@ -48,20 +51,32 @@ class FeedListViewModel(
         val showBookmarkedOnly = values[3] as Boolean
         val isLoading = values[4] as Boolean
         val error = values[5] as String?
+        val searchQuery = values[6] as String
 
-        val filteredArticles = if (showBookmarkedOnly) {
+        var filteredArticles = if (showBookmarkedOnly) {
             articles.filter { it.isBookmarked }
         } else if (selectedFeed == null) {
             articles
         } else {
             articles.filter { it.feedId == selectedFeed }
         }
-        FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error)
+        
+        if (searchQuery.isNotBlank()) {
+            filteredArticles = filteredArticles.filter { 
+                it.title.contains(searchQuery, ignoreCase = true) || 
+                it.description.contains(searchQuery, ignoreCase = true) 
+            }
+        }
+        FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = FeedListUiState()
     )
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.update { query }
+    }
 
     fun selectFeed(feedId: Long?) {
         _selectedFeedId.update { feedId }
