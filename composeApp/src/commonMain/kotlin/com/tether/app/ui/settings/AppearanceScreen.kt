@@ -33,7 +33,7 @@ fun AppearanceScreen(
                     Text(
                         stringResource(Res.string.appearance),
                         style =
-                            MaterialTheme.typography.displaySmall.copy(
+                            MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.15.sp,
                             ),

@@ -32,7 +32,7 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(Res.string.settings),
                         style =
-                            MaterialTheme.typography.displaySmall.copy(
+                            MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.15.sp,
                             ),
