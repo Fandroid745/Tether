@@ -29,6 +29,7 @@ enum class AppScreen {
     FEED_LIST,
     SETTINGS,
     APPEARANCE,
+    DISCOVER,
 }
 
 @Composable
@@ -87,6 +88,16 @@ fun App() {
                                     },
                                 )
                             }
+                        AppScreen.DISCOVER ->
+                            NavEntry(key) {
+                                com.tether.app.ui.discover.DiscoverScreen(
+                                    onAddFeed = { url ->
+                                        feedListViewModel.addFeed(url)
+                                        backStack.removeLastOrNull()
+                                    },
+                                    onBackClick = { backStack.removeLastOrNull() },
+                                )
+                            }
                         AppScreen.SETTINGS ->
                             NavEntry(key) {
                                 com.tether.app.ui.settings.SettingsScreen(
@@ -117,6 +128,7 @@ fun App() {
                                                 selectedArticle = clickedArticle
                                             },
                                             onSettingsClick = { backStack.add(AppScreen.SETTINGS) },
+                                            onDiscoverClick = { backStack.add(AppScreen.DISCOVER) },
                                         )
                                     } else {
                                         ArticleReaderScreen(

@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import newsreader.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import newsreader.composeapp.generated.resources.*
 
 data class OnboardingPage(
     val titleRes: StringResource,
@@ -74,7 +74,7 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
                 TextButton(
                     onClick = onFinishOnboarding,
                     enabled = pagerState.currentPage != onboardingPages.lastIndex,
-                    modifier = Modifier.alpha(if (pagerState.currentPage != onboardingPages.lastIndex) 1f else 0f)
+                    modifier = Modifier.alpha(if (pagerState.currentPage != onboardingPages.lastIndex) 1f else 0f),
                 ) {
                     Text(stringResource(Res.string.onboarding_skip))
                 }
