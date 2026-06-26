@@ -33,7 +33,6 @@ fun FeedListScreen(
     viewModel: FeedListViewModel = koinInject(),
     onArticleClick: (Article) -> Unit,
     onSettingsClick: () -> Unit,
-    onDiscoverClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -174,18 +173,7 @@ fun FeedListScreen(
                         Text(stringResource(Res.string.add_feed))
                     }
 
-                    TextButton(
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            onDiscoverClick()
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    ) {
-                        Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Discover Feeds")
-                    }
+                    Spacer(modifier = Modifier.weight(1f))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

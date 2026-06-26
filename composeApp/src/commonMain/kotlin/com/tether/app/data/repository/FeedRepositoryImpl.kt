@@ -57,15 +57,15 @@ class FeedRepositoryImpl(
     override suspend fun addFeed(url: String): Result<Feed> =
         withContext(ioDispatcher) {
             try {
-                val fetchedFeed = fetcher.fetchRssFeed(url)
+                val (resolvedUrl, fetchedFeed) = fetcher.discoverAndFetchRssFeed(url)
                 val channel = fetchedFeed.channel ?: throw Exception("Invalid RSS feed: missing channel")
 
-                val title = channel.title ?: url
-                val link = channel.link ?: url
+                val title = channel.title ?: resolvedUrl
+                val link = channel.link ?: resolvedUrl
                 val description = channel.description ?: ""
 
-                database.rssDatabaseQueries.insertFeed(title, url, link, description)
-                val feedEntity = database.rssDatabaseQueries.selectFeedByUrl(url).executeAsOne()
+                database.rssDatabaseQueries.insertFeed(title, resolvedUrl, link, description)
+                val feedEntity = database.rssDatabaseQueries.selectFeedByUrl(resolvedUrl).executeAsOne()
 
                 val domainFeed =
                     Feed(
