@@ -5,7 +5,6 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-
 import com.tether.app.domain.model.ThemeConfig
 
 @Composable
@@ -14,7 +13,7 @@ actual fun ReaderWebView(
     isWebViewMode: Boolean,
     themeConfig: ThemeConfig,
     modifier: Modifier,
-    onPageLoaded: () -> Unit
+    onPageLoaded: () -> Unit,
 ) {
     // Removed redundant HTML wrapper, contentHtml is already fully styled in common module
 
@@ -22,22 +21,26 @@ actual fun ReaderWebView(
         factory = { context ->
             android.webkit.WebView(context).apply {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                webViewClient = object : android.webkit.WebViewClient() {
-                    override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
-                        super.onPageFinished(view, url)
-                        onPageLoaded()
+                webViewClient =
+                    object : android.webkit.WebViewClient() {
+                        override fun onPageFinished(
+                            view: android.webkit.WebView?,
+                            url: String?,
+                        ) {
+                            super.onPageFinished(view, url)
+                            onPageLoaded()
+                        }
                     }
-                }
             }
         },
         update = { webView ->
             // Use the explicit flag to determine rendering mode
             val isUrl = isWebViewMode
-            
+
             // Enable JS/DOM Storage only when loading full web URLs
             webView.settings.javaScriptEnabled = isUrl
             webView.settings.domStorageEnabled = isUrl
-            
+
             val tagKey = 1076293482
             val lastContent = webView.getTag(tagKey) as? String
             if (lastContent != contentHtml) {
@@ -49,6 +52,6 @@ actual fun ReaderWebView(
                 }
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }

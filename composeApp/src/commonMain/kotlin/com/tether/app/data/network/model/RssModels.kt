@@ -8,7 +8,7 @@ import nl.adaptivity.xmlutil.serialization.XmlSerialName
 @Serializable
 @XmlSerialName("rss", namespace = "", prefix = "")
 data class RssFeed(
-    val channel: RssChannel? = null
+    val channel: RssChannel? = null,
 )
 
 @Suppress("UnsafeOptInUsageError")
@@ -18,7 +18,7 @@ data class RssChannel(
     @XmlElement(true) val title: String? = null,
     @XmlElement(true) val link: String? = null,
     @XmlElement(true) val description: String? = null,
-    @XmlElement(true) val item: List<RssItem> = emptyList()
+    @XmlElement(true) val item: List<RssItem> = emptyList(),
 )
 
 @Suppress("UnsafeOptInUsageError")
@@ -30,7 +30,7 @@ data class RssItem(
     @XmlElement(true) val description: String? = null,
     @XmlElement(true) val pubDate: String? = null,
     @XmlElement(true) @XmlSerialName("contentEncoded") val contentEncoded: String? = null,
-    @XmlElement(true) val enclosure: Enclosure? = null
+    @XmlElement(true) val enclosure: Enclosure? = null,
 )
 
 @Suppress("UnsafeOptInUsageError")
@@ -38,5 +38,5 @@ data class RssItem(
 @XmlSerialName("enclosure", namespace = "", prefix = "")
 data class Enclosure(
     val url: String? = null,
-    val type: String? = null
+    val type: String? = null,
 )

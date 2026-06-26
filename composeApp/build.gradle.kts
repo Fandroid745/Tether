@@ -15,13 +15,13 @@ kotlin {
             }
         }
     }
-    
+
     jvm("desktop") {
         compilations.all {
             kotlinOptions.jvmTarget = "17"
         }
     }
-    
+
     // iOS targets can be added here if needed, but omitted for now as requested.
     // listOf(
     //     iosX64(),
@@ -36,7 +36,7 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
-        
+
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.appcompat)
@@ -55,26 +55,26 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
-            
+
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtime.compose)
-            
+
             implementation(libs.androidx.navigation3.runtime)
             implementation(libs.androidx.navigation3.ui)
-            
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
-            
+
             implementation(libs.ktor.client.core)
-            
+
             implementation(libs.sqldelight.coroutines)
-            
+
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
-            
+
             implementation(libs.xmlutil.core)
             implementation(libs.xmlutil.serialization)
-            
+
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.coroutines)
         }
@@ -126,7 +126,11 @@ compose.desktop {
         mainClass = "com.tether.app.MainKt"
 
         nativeDistributions {
-            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg, org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi, org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb)
+            targetFormats(
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb,
+            )
             packageName = "com.tether.app"
             packageVersion = "1.0.0"
         }

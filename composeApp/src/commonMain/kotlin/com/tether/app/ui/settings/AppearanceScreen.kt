@@ -11,77 +11,85 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tether.app.domain.model.ThemeConfig
 import com.tether.app.domain.model.ThemeMode
+import newsreader.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceScreen(
     themeConfig: ThemeConfig,
     onUpdateTheme: (ThemeConfig) -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "Appearance", 
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.15.sp,
-                        )
-                    ) 
+                        stringResource(Res.string.appearance),
+                        style =
+                            MaterialTheme.typography.displaySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.15.sp,
+                            ),
+                    )
                 },
                 navigationIcon = {
                     FilledIconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp),
         ) {
             // Theme Mode Block (Stacked underneath title)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp)
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Palette,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp),
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = "Theme",
+                            text = stringResource(Res.string.theme),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 40.dp)) {
-                        val options = listOf(ThemeMode.SYSTEM_DEFAULT to "System", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark")
+                        val options =
+                            listOf(
+                                ThemeMode.SYSTEM_DEFAULT to "System",
+                                ThemeMode.LIGHT to stringResource(Res.string.theme_light),
+                                ThemeMode.DARK to stringResource(Res.string.theme_dark),
+                            )
                         options.forEachIndexed { index, (mode, label) ->
                             SegmentedButton(
                                 selected = themeConfig.themeMode == mode,
                                 onClick = { onUpdateTheme(themeConfig.copy(themeMode = mode)) },
-                                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size)
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                             ) {
                                 Text(label)
                             }
@@ -89,7 +97,7 @@ fun AppearanceScreen(
                     }
                 }
             }
-            
+
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
             // Dynamic Color
@@ -103,22 +111,22 @@ fun AppearanceScreen(
                 trailing = {
                     SettingsSwitch(
                         isChecked = themeConfig.useDynamicColor,
-                        onCheckedChange = { onUpdateTheme(themeConfig.copy(useDynamicColor = it)) }
+                        onCheckedChange = { onUpdateTheme(themeConfig.copy(useDynamicColor = it)) },
                     )
-                }
+                },
             )
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            
+
             val currentSeedLong = themeConfig.seedColorHex?.removePrefix("#")?.toLongOrNull(16)?.let { it or 0xFF000000 } ?: 0L
-            
+
             ColorSchemePicker(
                 currentColor = currentSeedLong,
                 isDynamicColor = themeConfig.useDynamicColor,
                 onColorChange = { colorLong ->
                     val hex = if (colorLong == 0L) null else colorLong.toString(16)
                     onUpdateTheme(themeConfig.copy(seedColorHex = hex, useDynamicColor = false))
-                }
+                },
             )
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -133,9 +141,9 @@ fun AppearanceScreen(
                 trailing = {
                     SettingsSwitch(
                         isChecked = themeConfig.useBlackTheme,
-                        onCheckedChange = { onUpdateTheme(themeConfig.copy(useBlackTheme = it)) }
+                        onCheckedChange = { onUpdateTheme(themeConfig.copy(useBlackTheme = it)) },
                     )
-                }
+                },
             )
         }
     }

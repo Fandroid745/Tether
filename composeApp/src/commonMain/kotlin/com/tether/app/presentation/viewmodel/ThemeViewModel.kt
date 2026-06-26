@@ -10,15 +10,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ThemeViewModel(
-    private val themeRepository: ThemeRepository
+    private val themeRepository: ThemeRepository,
 ) : ViewModel() {
-
-    val themeConfig: StateFlow<ThemeConfig> = themeRepository.themeConfig
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ThemeConfig()
-        )
+    val themeConfig: StateFlow<ThemeConfig> =
+        themeRepository.themeConfig
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = ThemeConfig(),
+            )
 
     fun setThemeConfig(config: ThemeConfig) {
         viewModelScope.launch {

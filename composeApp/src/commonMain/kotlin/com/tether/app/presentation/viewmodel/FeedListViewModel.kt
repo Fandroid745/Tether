@@ -8,7 +8,6 @@ import com.tether.app.domain.repository.FeedRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -21,58 +20,61 @@ data class FeedListUiState(
     val showBookmarkedOnly: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val searchQuery: String = ""
+    val searchQuery: String = "",
 )
 
 class FeedListViewModel(
-    private val feedRepository: FeedRepository
+    private val feedRepository: FeedRepository,
 ) : ViewModel() {
-
     private val _isLoading = MutableStateFlow(false)
     private val _error = MutableStateFlow<String?>(null)
     private val _selectedFeedId = MutableStateFlow<Long?>(null)
     private val _showBookmarkedOnly = MutableStateFlow(false)
     private val _searchQuery = MutableStateFlow("")
 
-    val uiState: StateFlow<FeedListUiState> = combine(
-        feedRepository.getAllFeeds(),
-        feedRepository.getAllArticles(),
-        _selectedFeedId,
-        _showBookmarkedOnly,
-        _isLoading,
-        _error,
-        _searchQuery
-    ) { values ->
-        @Suppress("UNCHECKED_CAST")
-        val feeds = values[0] as List<Feed>
-        @Suppress("UNCHECKED_CAST")
-        val articles = values[1] as List<Article>
-        val selectedFeed = values[2] as Long?
-        val showBookmarkedOnly = values[3] as Boolean
-        val isLoading = values[4] as Boolean
-        val error = values[5] as String?
-        val searchQuery = values[6] as String
+    val uiState: StateFlow<FeedListUiState> =
+        combine(
+            feedRepository.getAllFeeds(),
+            feedRepository.getAllArticles(),
+            _selectedFeedId,
+            _showBookmarkedOnly,
+            _isLoading,
+            _error,
+            _searchQuery,
+        ) { values ->
+            @Suppress("UNCHECKED_CAST")
+            val feeds = values[0] as List<Feed>
 
-        var filteredArticles = if (showBookmarkedOnly) {
-            articles.filter { it.isBookmarked }
-        } else if (selectedFeed == null) {
-            articles
-        } else {
-            articles.filter { it.feedId == selectedFeed }
-        }
-        
-        if (searchQuery.isNotBlank()) {
-            filteredArticles = filteredArticles.filter { 
-                it.title.contains(searchQuery, ignoreCase = true) || 
-                it.description.contains(searchQuery, ignoreCase = true) 
+            @Suppress("UNCHECKED_CAST")
+            val articles = values[1] as List<Article>
+            val selectedFeed = values[2] as Long?
+            val showBookmarkedOnly = values[3] as Boolean
+            val isLoading = values[4] as Boolean
+            val error = values[5] as String?
+            val searchQuery = values[6] as String
+
+            var filteredArticles =
+                if (showBookmarkedOnly) {
+                    articles.filter { it.isBookmarked }
+                } else if (selectedFeed == null) {
+                    articles
+                } else {
+                    articles.filter { it.feedId == selectedFeed }
+                }
+
+            if (searchQuery.isNotBlank()) {
+                filteredArticles =
+                    filteredArticles.filter {
+                        it.title.contains(searchQuery, ignoreCase = true) ||
+                            it.description.contains(searchQuery, ignoreCase = true)
+                    }
             }
-        }
-        FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = FeedListUiState()
-    )
+            FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = FeedListUiState(),
+        )
 
     fun updateSearchQuery(query: String) {
         _searchQuery.update { query }
@@ -121,12 +123,15 @@ class FeedListViewModel(
         }
     }
 
-    fun toggleBookmark(articleId: Long, isBookmarked: Boolean) {
+    fun toggleBookmark(
+        articleId: Long,
+        isBookmarked: Boolean,
+    ) {
         viewModelScope.launch {
             feedRepository.toggleBookmark(articleId, isBookmarked)
         }
     }
-    
+
     fun importOpml(opmlContent: String) {
         viewModelScope.launch {
             _isLoading.update { true }
@@ -145,7 +150,7 @@ class FeedListViewModel(
             onExport(content)
         }
     }
-    
+
     fun clearError() {
         _error.update { null }
     }

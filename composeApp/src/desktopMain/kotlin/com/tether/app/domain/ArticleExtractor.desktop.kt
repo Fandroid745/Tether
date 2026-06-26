@@ -3,7 +3,10 @@ package com.tether.app.domain
 import net.dankito.readability4j.Readability4J
 
 actual class ArticleExtractor {
-    actual fun extractContent(url: String, html: String): String? {
+    actual fun extractContent(
+        url: String,
+        html: String,
+    ): String? {
         return try {
             val readability = Readability4J(url, html)
             val article = readability.parse()

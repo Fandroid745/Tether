@@ -8,11 +8,13 @@ import androidx.activity.ComponentActivity
 class TestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val webView = WebView(this).apply {
-            webViewClient = WebViewClient()
-        }
+        val webView =
+            WebView(this).apply {
+                webViewClient = WebViewClient()
+            }
         setContentView(webView)
-        val styledHtml = """
+        val styledHtml =
+            """
             <html>
             <head>
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +33,7 @@ class TestActivity : ComponentActivity() {
                 <a href="https://news.ycombinator.com/item?id=48584135">Comments</a>
             </body>
             </html>
-        """.trimIndent()
+            """.trimIndent()
         webView.loadDataWithBaseURL("about:blank", styledHtml, "text/html", "UTF-8", null)
     }
 }

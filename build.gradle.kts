@@ -15,7 +15,6 @@ allprojects {
 
     afterEvaluate {
         extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension>("ktlint") {
-            version.set(libs.versions.ktlint.get())
             debug.set(false)
             verbose.set(true)
             android.set(true)

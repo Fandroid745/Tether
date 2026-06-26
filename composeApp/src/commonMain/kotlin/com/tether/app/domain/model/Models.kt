@@ -6,7 +6,7 @@ data class Feed(
     val url: String,
     val link: String,
     val description: String,
-    val unreadCount: Int = 0
+    val unreadCount: Int = 0,
 )
 
 data class Article(
@@ -19,16 +19,18 @@ data class Article(
     val pubDate: Long,
     val imageUrl: String?,
     val isRead: Boolean = false,
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
 )
 
 enum class ThemeMode {
-    SYSTEM_DEFAULT, LIGHT, DARK
+    SYSTEM_DEFAULT,
+    LIGHT,
+    DARK,
 }
 
 data class ThemeConfig(
     val themeMode: ThemeMode = ThemeMode.SYSTEM_DEFAULT,
     val useDynamicColor: Boolean = true,
     val useBlackTheme: Boolean = false,
-    val seedColorHex: String? = null
+    val seedColorHex: String? = null,
 )

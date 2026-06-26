@@ -8,7 +8,8 @@ import kotlin.test.assertNotNull
 class ParserTest {
     @Test
     fun testContentEncodedParsing() {
-        val xmlText = """
+        val xmlText =
+            """
             <?xml version="1.0" encoding="UTF-8"?>
             <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
                 <channel>
@@ -21,13 +22,14 @@ class ParserTest {
                     </item>
                 </channel>
             </rss>
-        """.trimIndent()
+            """.trimIndent()
 
-        val xmlFormat = XML {
-            defaultPolicy {
-                ignoreUnknownChildren()
+        val xmlFormat =
+            XML {
+                defaultPolicy {
+                    ignoreUnknownChildren()
+                }
             }
-        }
         val feed = xmlFormat.decodeFromString(RssFeed.serializer(), xmlText)
         println("PARSED CONTENT ENCODED: " + feed.channel?.item?.firstOrNull()?.contentEncoded)
         assertNotNull(feed.channel?.item?.firstOrNull()?.contentEncoded)
