@@ -99,7 +99,7 @@ fun SettingItemRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
-    Row(
+    ListItem(
         modifier = modifier
             .fillMaxWidth()
             .then(
@@ -108,43 +108,45 @@ fun SettingItemRow(
                 } else {
                     Modifier
                 }
-            )
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp),
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
+            ),
+        headlineContent = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            if (subtitle != null) {
+        },
+        supportingContent = subtitle?.let {
+            {
                 Text(
-                    text = subtitle,
+                    text = it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-
-        if (trailing != null) {
-            trailing()
-        } else {
+        },
+        leadingContent = {
             Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = "Navigate",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp),
             )
-        }
-    }
+        },
+        trailingContent = {
+            if (trailing != null) {
+                trailing()
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = "Navigate",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    )
 }
 
 @Composable
@@ -263,41 +265,45 @@ fun ColorSchemePickerRow(
         0xfffabd00L, 0xffffb86eL, 0L,
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Default.ColorLens,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp),
+    Column(modifier = Modifier.fillMaxWidth()) {
+        ListItem(
+            modifier = Modifier.fillMaxWidth(),
+            headlineContent = {
+                Text(
+                    text = "Color Scheme",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = if (isDynamicColor) "Dynamic" else "Color",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Default.ColorLens,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "Color Scheme",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = if (isDynamicColor) "Dynamic" else "Color",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(colorSchemes) { colorLong ->
-                    ColorPickerButton(
-                        color = if (colorLong == 0L) MaterialTheme.colorScheme.primary else Color(colorLong),
-                        isSelected = !isDynamicColor && colorLong == currentColor,
-                        onClick = { onColorChange(colorLong) },
-                    )
-                }
+        
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(bottom = 16.dp)
+        ) {
+            items(colorSchemes) { colorLong ->
+                ColorPickerButton(
+                    color = if (colorLong == 0L) MaterialTheme.colorScheme.primary else Color(colorLong),
+                    isSelected = !isDynamicColor && colorLong == currentColor,
+                    onClick = { onColorChange(colorLong) },
+                )
             }
         }
     }
@@ -318,12 +324,14 @@ fun ColorPickerButton(
         modifier = Modifier.size(48.dp),
         onClick = onClick,
     ) {
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = "Selected",
-                tint = if (color == Color.White) Color.Black else Color.White,
-            )
+        androidx.compose.animation.AnimatedContent(targetState = isSelected) { selected ->
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Selected",
+                    tint = if (color == Color.White) Color.Black else Color.White,
+                )
+            }
         }
     }
 }
