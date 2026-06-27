@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import com.tether.app.core.domain.model.ThemeConfig
 import com.tether.app.core.domain.model.ThemeMode
 
-private val LightColors =
+private val LightColorScheme =
     lightColorScheme(
         primary = md_theme_light_primary,
         onPrimary = md_theme_light_onPrimary,
@@ -29,13 +29,17 @@ private val LightColors =
         onSurface = md_theme_light_onSurface,
         surfaceVariant = md_theme_light_surfaceVariant,
         onSurfaceVariant = md_theme_light_onSurfaceVariant,
+        surfaceContainer = md_theme_light_surfaceContainer,
+        surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
         outline = md_theme_light_outline,
         inverseOnSurface = md_theme_light_inverseOnSurface,
         inverseSurface = md_theme_light_inverseSurface,
         inversePrimary = md_theme_light_inversePrimary,
+        surfaceTint = Color.Transparent,
     )
 
-private val DarkColors =
+private val DarkColorScheme =
     darkColorScheme(
         primary = md_theme_dark_primary,
         onPrimary = md_theme_dark_onPrimary,
@@ -55,16 +59,26 @@ private val DarkColors =
         onSurface = md_theme_dark_onSurface,
         surfaceVariant = md_theme_dark_surfaceVariant,
         onSurfaceVariant = md_theme_dark_onSurfaceVariant,
+        surfaceContainer = md_theme_dark_surfaceContainer,
+        surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
         outline = md_theme_dark_outline,
         inverseOnSurface = md_theme_dark_inverseOnSurface,
         inverseSurface = md_theme_dark_inverseSurface,
         inversePrimary = md_theme_dark_inversePrimary,
+        surfaceTint = Color.Transparent,
     )
 
-private val OledColors =
-    DarkColors.copy(
+private val AmoledColorScheme =
+    DarkColorScheme.copy(
         background = md_theme_oled_background,
         surface = md_theme_oled_surface,
+        surfaceVariant = md_theme_oled_surfaceVariant,
+        surfaceContainer = md_theme_oled_surfaceContainer,
+        surfaceContainerHigh = md_theme_oled_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_oled_surfaceContainerHighest,
+        surfaceContainerLow = md_theme_oled_surfaceContainerLow,
+        surfaceContainerLowest = md_theme_oled_surfaceContainerLowest,
     )
 
 @Composable
@@ -73,49 +87,57 @@ fun NewsReaderTheme(
     content: @Composable () -> Unit,
 ) {
     val isSystemDark = isSystemInDarkTheme()
-    val isDark =
+    val isDarkTheme =
         when (themeConfig.themeMode) {
             ThemeMode.DARK -> true
             ThemeMode.LIGHT -> false
             ThemeMode.SYSTEM_DEFAULT -> isSystemDark
         }
 
-    val dynamicScheme = if (themeConfig.useDynamicColor) getDynamicColorScheme(isDark) else null
-
-    var colorScheme = dynamicScheme ?: if (isDark) DarkColors else LightColors
-
-    // Apply seed color if dynamic color is off and seed is provided
-    if (!themeConfig.useDynamicColor && themeConfig.seedColorHex != null) {
-        try {
-            val seedColor = Color(themeConfig.seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
-            // Simplified custom color injection for now by overriding primary and containers
-            colorScheme =
-                colorScheme.copy(
-                    primary = seedColor,
-                    primaryContainer = seedColor.copy(alpha = 0.3f),
-                    secondaryContainer = seedColor.copy(alpha = 0.2f),
-                )
-        } catch (e: Exception) {
-            // fallback
+    val initialColorScheme =
+        when {
+            themeConfig.useDynamicColor -> {
+                // If dynamic color is supported and enabled, use it.
+                getDynamicColorScheme(isDarkTheme) ?: if (isDarkTheme) DarkColorScheme else LightColorScheme
+            }
+            themeConfig.seedColorHex != null -> {
+                // Generate a custom scheme based on the seed hex if no dynamic color is used
+                try {
+                    val seedColor = Color(themeConfig.seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
+                    val baseScheme = if (isDarkTheme) DarkColorScheme else LightColorScheme
+                    baseScheme.copy(
+                        primary = seedColor,
+                        primaryContainer = seedColor.copy(alpha = 0.3f),
+                        secondaryContainer = seedColor.copy(alpha = 0.2f),
+                    )
+                } catch (e: Exception) {
+                    if (isDarkTheme) DarkColorScheme else LightColorScheme
+                }
+            }
+            else -> {
+                if (isDarkTheme) DarkColorScheme else LightColorScheme
+            }
         }
-    }
 
-    if (isDark && themeConfig.useBlackTheme) {
-        colorScheme =
-            colorScheme.copy(
+    // Apply the AMOLED overrides exactly like OpenNotesTheme does
+    val finalColorScheme =
+        if (isDarkTheme && themeConfig.useBlackTheme) {
+            initialColorScheme.copy(
                 background = md_theme_oled_background,
                 surface = md_theme_oled_surface,
-                surfaceContainer = md_theme_oled_surface,
-                surfaceContainerHigh = md_theme_oled_surface,
-                surfaceContainerLow = md_theme_oled_surface,
-                surfaceContainerHighest = md_theme_oled_surface,
-                surfaceContainerLowest = md_theme_oled_surface,
-                surfaceVariant = md_theme_oled_surface
+                surfaceVariant = md_theme_oled_surfaceVariant,
+                surfaceContainer = md_theme_oled_surfaceContainer,
+                surfaceContainerHigh = md_theme_oled_surfaceContainerHigh,
+                surfaceContainerHighest = md_theme_oled_surfaceContainerHighest,
+                surfaceContainerLow = md_theme_oled_surfaceContainerLow,
+                surfaceContainerLowest = md_theme_oled_surfaceContainerLowest,
             )
-    }
+        } else {
+            initialColorScheme
+        }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = finalColorScheme,
         content = content,
     )
 }
