@@ -100,12 +100,17 @@ fun NewsReaderTheme(
         }
     }
 
-    // OLED theme should force absolute black background if useBlackTheme is true and we are in dark mode
     if (isDark && themeConfig.useBlackTheme) {
         colorScheme =
             colorScheme.copy(
                 background = md_theme_oled_background,
                 surface = md_theme_oled_surface,
+                surfaceContainer = md_theme_oled_surface,
+                surfaceContainerHigh = md_theme_oled_surface,
+                surfaceContainerLow = md_theme_oled_surface,
+                surfaceContainerHighest = md_theme_oled_surface,
+                surfaceContainerLowest = md_theme_oled_surface,
+                surfaceVariant = md_theme_oled_surface
             )
     }
 
