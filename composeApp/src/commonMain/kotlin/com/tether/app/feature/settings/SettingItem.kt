@@ -91,6 +91,63 @@ fun SettingItem(
 }
 
 @Composable
+fun SettingItemRow(
+    modifier: Modifier = Modifier,
+    title: String,
+    subtitle: String? = null,
+    icon: ImageVector,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable { onClick() }
+                } else {
+                    Modifier
+                }
+            )
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        if (trailing != null) {
+            trailing()
+        } else {
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = "Navigate",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
 fun SettingsSwitch(
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -188,6 +245,58 @@ fun ColorSchemePicker(
                             onClick = { onColorChange(colorLong) },
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ColorSchemePickerRow(
+    currentColor: Long,
+    isDynamicColor: Boolean,
+    onColorChange: (Long) -> Unit,
+) {
+    val colorSchemes = listOf(
+        0xfffeb4a7L, 0xffffb3c0L, 0xfffcaaffL, 0xffb9c3ffL, 0xff62d3ffL,
+        0xff44d9f1L, 0xff52dbc9L, 0xff78dd77L, 0xff9fd75cL, 0xffc1d02dL,
+        0xfffabd00L, 0xffffb86eL, 0L,
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Default.ColorLens,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Color Scheme",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (isDynamicColor) "Dynamic" else "Color",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(colorSchemes) { colorLong ->
+                    ColorPickerButton(
+                        color = if (colorLong == 0L) MaterialTheme.colorScheme.primary else Color(colorLong),
+                        isSelected = !isDynamicColor && colorLong == currentColor,
+                        onClick = { onColorChange(colorLong) },
+                    )
                 }
             }
         }
