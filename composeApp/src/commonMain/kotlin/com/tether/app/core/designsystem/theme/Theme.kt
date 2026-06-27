@@ -105,10 +105,21 @@ fun NewsReaderTheme(
                 try {
                     val seedColor = Color(themeConfig.seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
                     val baseScheme = if (isDarkTheme) DarkColorScheme else LightColorScheme
+                    
+                    // Mathematically blend the seed color over the background to create a solid opaque container color
+                    // This prevents translucent "tints" bleeding through UI elements.
+                    val bg = if (isDarkTheme) Color(0xFF121212) else Color.White
+                    fun blend(alpha: Float) = Color(
+                        red = seedColor.red * alpha + bg.red * (1 - alpha),
+                        green = seedColor.green * alpha + bg.green * (1 - alpha),
+                        blue = seedColor.blue * alpha + bg.blue * (1 - alpha),
+                        alpha = 1f
+                    )
+
                     baseScheme.copy(
                         primary = seedColor,
-                        primaryContainer = seedColor.copy(alpha = 0.3f),
-                        secondaryContainer = seedColor.copy(alpha = 0.2f),
+                        primaryContainer = blend(0.3f),
+                        secondaryContainer = blend(0.15f),
                     )
                 } catch (e: Exception) {
                     if (isDarkTheme) DarkColorScheme else LightColorScheme
