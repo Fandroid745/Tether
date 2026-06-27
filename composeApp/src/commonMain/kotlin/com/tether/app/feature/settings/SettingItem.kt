@@ -41,16 +41,10 @@ fun SettingItem(
                         Modifier
                     },
                 ),
-        shape =
-            when {
-                isFirst && isLast -> RoundedCornerShape(12.dp)
-                isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-                else -> RectangleShape
-            },
+        shape = RoundedCornerShape(28.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = MaterialTheme.colorScheme.surface,
             ),
     ) {
         Row(
@@ -119,9 +113,9 @@ fun SettingsSwitch(
         },
         colors =
             SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                uncheckedThumbColor = MaterialTheme.colorScheme.surface,
+                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
     )
@@ -152,10 +146,10 @@ fun ColorSchemePicker(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RectangleShape,
+        shape = RoundedCornerShape(28.dp),
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = MaterialTheme.colorScheme.surface,
             ),
     ) {
         Row(

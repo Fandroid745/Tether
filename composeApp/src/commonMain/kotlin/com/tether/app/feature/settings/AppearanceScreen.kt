@@ -57,33 +57,35 @@ fun AppearanceScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Theme Mode Block (Stacked underneath title)
+            // Theme Mode Block
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Palette,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(28.dp),
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
                             text = stringResource(Res.string.theme),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 40.dp)) {
+                    Spacer(modifier = Modifier.height(20.dp))
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         val options =
                             listOf(
                                 ThemeMode.SYSTEM_DEFAULT to "System",
@@ -96,22 +98,18 @@ fun AppearanceScreen(
                                 onClick = { onUpdateTheme(themeConfig.copy(themeMode = mode)) },
                                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                             ) {
-                                Text(label)
+                                Text(label, style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
             // Dynamic Color
             SettingItem(
                 title = "Dynamic Color",
                 subtitle = "Adapt theme colors from your wallpaper",
                 icon = Icons.Default.Wallpaper,
-                isFirst = false,
-                isLast = false,
                 onClick = { onUpdateTheme(themeConfig.copy(useDynamicColor = !themeConfig.useDynamicColor)) },
                 trailing = {
                     SettingsSwitch(
@@ -120,8 +118,6 @@ fun AppearanceScreen(
                     )
                 },
             )
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
             val currentSeedLong = themeConfig.seedColorHex?.removePrefix("#")?.toLongOrNull(16)?.let { it or 0xFF000000 } ?: 0L
 
@@ -134,14 +130,10 @@ fun AppearanceScreen(
                 },
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
             SettingItem(
                 title = "Black Theme",
                 subtitle = "Use a pure black dark theme",
                 icon = Icons.Default.DarkMode,
-                isFirst = false,
-                isLast = true,
                 onClick = { onUpdateTheme(themeConfig.copy(useBlackTheme = !themeConfig.useBlackTheme)) },
                 trailing = {
                     SettingsSwitch(
