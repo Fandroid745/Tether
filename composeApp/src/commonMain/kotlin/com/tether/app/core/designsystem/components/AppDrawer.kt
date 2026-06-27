@@ -29,14 +29,15 @@ fun AppDrawer(
     scope: CoroutineScope,
     onAddFeedClick: () -> Unit,
     onImportClick: () -> Unit,
-    onExportClick: () -> Unit
+    onExportClick: () -> Unit,
 ) {
     ModalDrawerSheet {
         Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(320.dp)
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .width(320.dp)
+                    .padding(16.dp),
         ) {
             Text(
                 text = stringResource(Res.string.app_name),

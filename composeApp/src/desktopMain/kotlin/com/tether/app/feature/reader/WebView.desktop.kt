@@ -1,18 +1,18 @@
 package com.tether.app.feature.reader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tether.app.core.domain.model.ThemeConfig
 import com.tether.app.core.domain.model.ThemeMode
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextAlign
 import java.awt.Color
 import javax.swing.JEditorPane
 import javax.swing.JScrollPane

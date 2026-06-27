@@ -11,7 +11,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AddFeedDialog(
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit
+    onConfirm: (String) -> Unit,
 ) {
     var feedUrl by remember { mutableStateOf("") }
     AlertDialog(
@@ -46,7 +46,7 @@ fun AddFeedDialog(
 @Composable
 fun ImportOpmlDialog(
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit
+    onConfirm: (String) -> Unit,
 ) {
     var opmlText by remember { mutableStateOf("") }
     AlertDialog(
@@ -88,7 +88,7 @@ fun ImportOpmlDialog(
 fun ExportOpmlDialog(
     opmlContent: String,
     onDismiss: () -> Unit,
-    onCopy: () -> Unit
+    onCopy: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,

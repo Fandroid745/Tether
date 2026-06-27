@@ -6,79 +6,88 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.rememberDynamicColorScheme
 import com.tether.app.core.domain.model.ThemeConfig
 import com.tether.app.core.domain.model.ThemeMode
 
-private val LightColorScheme =
+private val lightScheme =
     lightColorScheme(
-        primary = md_theme_light_primary,
-        onPrimary = md_theme_light_onPrimary,
-        primaryContainer = md_theme_light_primaryContainer,
-        onPrimaryContainer = md_theme_light_onPrimaryContainer,
-        secondary = md_theme_light_secondary,
-        onSecondary = md_theme_light_onSecondary,
-        secondaryContainer = md_theme_light_secondaryContainer,
-        onSecondaryContainer = md_theme_light_onSecondaryContainer,
-        error = md_theme_light_error,
-        errorContainer = md_theme_light_errorContainer,
-        onError = md_theme_light_onError,
-        onErrorContainer = md_theme_light_onErrorContainer,
-        background = md_theme_light_background,
-        onBackground = md_theme_light_onBackground,
-        surface = md_theme_light_surface,
-        onSurface = md_theme_light_onSurface,
-        surfaceVariant = md_theme_light_surfaceVariant,
-        onSurfaceVariant = md_theme_light_onSurfaceVariant,
-        surfaceContainer = md_theme_light_surfaceContainer,
-        surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
-        surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
-        outline = md_theme_light_outline,
-        inverseOnSurface = md_theme_light_inverseOnSurface,
-        inverseSurface = md_theme_light_inverseSurface,
-        inversePrimary = md_theme_light_inversePrimary,
-        surfaceTint = Color.Transparent,
+        primary = primaryLight,
+        onPrimary = onPrimaryLight,
+        primaryContainer = primaryContainerLight,
+        onPrimaryContainer = onPrimaryContainerLight,
+        secondary = secondaryLight,
+        onSecondary = onSecondaryLight,
+        secondaryContainer = secondaryContainerLight,
+        onSecondaryContainer = onSecondaryContainerLight,
+        tertiary = tertiaryLight,
+        onTertiary = onTertiaryLight,
+        tertiaryContainer = tertiaryContainerLight,
+        onTertiaryContainer = onTertiaryContainerLight,
+        error = errorLight,
+        onError = onErrorLight,
+        errorContainer = errorContainerLight,
+        onErrorContainer = onErrorContainerLight,
+        background = backgroundLight,
+        onBackground = onBackgroundLight,
+        surface = surfaceLight,
+        onSurface = onSurfaceLight,
+        surfaceVariant = surfaceVariantLight,
+        onSurfaceVariant = onSurfaceVariantLight,
+        outline = outlineLight,
+        outlineVariant = outlineVariantLight,
+        scrim = scrimLight,
+        inverseSurface = inverseSurfaceLight,
+        inverseOnSurface = inverseOnSurfaceLight,
+        inversePrimary = inversePrimaryLight,
+        surfaceDim = surfaceDimLight,
+        surfaceBright = surfaceBrightLight,
+        surfaceContainerLowest = surfaceContainerLowestLight,
+        surfaceContainerLow = surfaceContainerLowLight,
+        surfaceContainer = surfaceContainerLight,
+        surfaceContainerHigh = surfaceContainerHighLight,
+        surfaceContainerHighest = surfaceContainerHighestLight,
     )
 
-private val DarkColorScheme =
+private val darkScheme =
     darkColorScheme(
-        primary = md_theme_dark_primary,
-        onPrimary = md_theme_dark_onPrimary,
-        primaryContainer = md_theme_dark_primaryContainer,
-        onPrimaryContainer = md_theme_dark_onPrimaryContainer,
-        secondary = md_theme_dark_secondary,
-        onSecondary = md_theme_dark_onSecondary,
-        secondaryContainer = md_theme_dark_secondaryContainer,
-        onSecondaryContainer = md_theme_dark_onSecondaryContainer,
-        error = md_theme_dark_error,
-        errorContainer = md_theme_dark_errorContainer,
-        onError = md_theme_dark_onError,
-        onErrorContainer = md_theme_dark_onErrorContainer,
-        background = md_theme_dark_background,
-        onBackground = md_theme_dark_onBackground,
-        surface = md_theme_dark_surface,
-        onSurface = md_theme_dark_onSurface,
-        surfaceVariant = md_theme_dark_surfaceVariant,
-        onSurfaceVariant = md_theme_dark_onSurfaceVariant,
-        surfaceContainer = md_theme_dark_surfaceContainer,
-        surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
-        surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
-        outline = md_theme_dark_outline,
-        inverseOnSurface = md_theme_dark_inverseOnSurface,
-        inverseSurface = md_theme_dark_inverseSurface,
-        inversePrimary = md_theme_dark_inversePrimary,
-        surfaceTint = Color.Transparent,
-    )
-
-private val AmoledColorScheme =
-    DarkColorScheme.copy(
-        background = md_theme_oled_background,
-        surface = md_theme_oled_surface,
-        surfaceVariant = md_theme_oled_surfaceVariant,
-        surfaceContainer = md_theme_oled_surfaceContainer,
-        surfaceContainerHigh = md_theme_oled_surfaceContainerHigh,
-        surfaceContainerHighest = md_theme_oled_surfaceContainerHighest,
-        surfaceContainerLow = md_theme_oled_surfaceContainerLow,
-        surfaceContainerLowest = md_theme_oled_surfaceContainerLowest,
+        primary = primaryDark,
+        onPrimary = onPrimaryDark,
+        primaryContainer = primaryContainerDark,
+        onPrimaryContainer = onPrimaryContainerDark,
+        secondary = secondaryDark,
+        onSecondary = onSecondaryDark,
+        secondaryContainer = secondaryContainerDark,
+        onSecondaryContainer = onSecondaryContainerDark,
+        tertiary = tertiaryDark,
+        onTertiary = onTertiaryDark,
+        tertiaryContainer = tertiaryContainerDark,
+        onTertiaryContainer = onTertiaryContainerDark,
+        error = errorDark,
+        onError = onErrorDark,
+        errorContainer = errorContainerDark,
+        onErrorContainer = onErrorContainerDark,
+        background = backgroundDark,
+        onBackground = onBackgroundDark,
+        surface = surfaceDark,
+        onSurface = onSurfaceDark,
+        surfaceVariant = surfaceVariantDark,
+        onSurfaceVariant = onSurfaceVariantDark,
+        outline = outlineDark,
+        outlineVariant = outlineVariantDark,
+        scrim = scrimDark,
+        inverseSurface = inverseSurfaceDark,
+        inverseOnSurface = inverseOnSurfaceDark,
+        inversePrimary = inversePrimaryDark,
+        surfaceDim = surfaceDimDark,
+        surfaceBright = surfaceBrightDark,
+        surfaceContainerLowest = surfaceContainerLowestDark,
+        surfaceContainerLow = surfaceContainerLowDark,
+        surfaceContainer = surfaceContainerDark,
+        surfaceContainerHigh = surfaceContainerHighDark,
+        surfaceContainerHighest = surfaceContainerHighestDark,
     )
 
 @Composable
@@ -87,67 +96,57 @@ fun NewsReaderTheme(
     content: @Composable () -> Unit,
 ) {
     val isSystemDark = isSystemInDarkTheme()
-    val isDarkTheme =
+    val darkTheme =
         when (themeConfig.themeMode) {
             ThemeMode.DARK -> true
             ThemeMode.LIGHT -> false
             ThemeMode.SYSTEM_DEFAULT -> isSystemDark
         }
+    val blackTheme = themeConfig.useBlackTheme
 
-    val initialColorScheme =
+    val colorScheme =
         when {
-            themeConfig.useDynamicColor -> {
-                // If dynamic color is supported and enabled, use it.
-                getDynamicColorScheme(isDarkTheme) ?: if (isDarkTheme) DarkColorScheme else LightColorScheme
-            }
-            themeConfig.seedColorHex != null -> {
-                // Generate a custom scheme based on the seed hex if no dynamic color is used
-                try {
-                    val seedColor = Color(themeConfig.seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
-                    val baseScheme = if (isDarkTheme) DarkColorScheme else LightColorScheme
-                    // Mathematically blend the seed color over the background to create a solid opaque container color
-                    // This prevents translucent "tints" bleeding through UI elements.
-                    val bg = if (isDarkTheme) Color(0xFF121212) else Color.White
-                    fun blend(alpha: Float) = Color(
-                        red = seedColor.red * alpha + bg.red * (1 - alpha),
-                        green = seedColor.green * alpha + bg.green * (1 - alpha),
-                        blue = seedColor.blue * alpha + bg.blue * (1 - alpha),
-                        alpha = 1f
-                    )
-
-                    baseScheme.copy(
-                        primary = seedColor,
-                        primaryContainer = blend(0.3f),
-                        secondaryContainer = blend(0.15f),
-                    )
-                } catch (e: Exception) {
-                    if (isDarkTheme) DarkColorScheme else LightColorScheme
-                }
-            }
-            else -> {
-                if (isDarkTheme) DarkColorScheme else LightColorScheme
-            }
+            themeConfig.useDynamicColor -> getDynamicColorScheme(darkTheme) ?: (if (darkTheme) darkScheme else lightScheme)
+            darkTheme -> darkScheme
+            else -> lightScheme
         }
 
-    // Apply the AMOLED overrides exactly like OpenNotesTheme does
-    val finalColorScheme =
-        if (isDarkTheme && themeConfig.useBlackTheme) {
-            initialColorScheme.copy(
-                background = md_theme_oled_background,
-                surface = md_theme_oled_surface,
-                surfaceVariant = md_theme_oled_surfaceVariant,
-                surfaceContainer = md_theme_oled_surfaceContainer,
-                surfaceContainerHigh = md_theme_oled_surfaceContainerHigh,
-                surfaceContainerHighest = md_theme_oled_surfaceContainerHighest,
-                surfaceContainerLow = md_theme_oled_surfaceContainerLow,
-                surfaceContainerLowest = md_theme_oled_surfaceContainerLowest,
-            )
+    CustomColors.black = blackTheme && darkTheme
+
+    val seedColorHex = themeConfig.seedColorHex
+    val seedColor =
+        if (!themeConfig.useDynamicColor && seedColorHex != null) {
+            try {
+                Color(seedColorHex.removePrefix("#").toLong(16) or 0xFF000000)
+            } catch (e: Exception) {
+                Color.White
+            }
         } else {
-            initialColorScheme
+            Color.White
+        }
+
+    val dynamicColorScheme =
+        rememberDynamicColorScheme(
+            seedColor =
+                when (seedColor) {
+                    Color.White -> colorScheme.primary
+                    else -> seedColor
+                },
+            isDark = darkTheme,
+            specVersion = if (blackTheme && darkTheme) ColorSpec.SpecVersion.SPEC_2021 else ColorSpec.SpecVersion.SPEC_2025,
+            isAmoled = blackTheme && darkTheme,
+            style = PaletteStyle.TonalSpot,
+        )
+
+    val scheme =
+        if (seedColor == Color.White && !(blackTheme && darkTheme)) {
+            colorScheme
+        } else {
+            dynamicColorScheme
         }
 
     MaterialTheme(
-        colorScheme = finalColorScheme,
+        colorScheme = scheme,
         content = content,
     )
 }

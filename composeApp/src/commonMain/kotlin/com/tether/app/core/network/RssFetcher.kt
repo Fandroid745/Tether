@@ -34,14 +34,18 @@ class RssFetcher(private val client: HttpClient) {
             Pair(normalizedUrl, feed)
         } catch (e: Exception) {
             val html = fetchHtml(normalizedUrl)
-            val discoveredUrl = extractRssUrlFromHtml(html, normalizedUrl)
-                ?: throw Exception("Could not auto-discover an RSS feed at this URL.")
+            val discoveredUrl =
+                extractRssUrlFromHtml(html, normalizedUrl)
+                    ?: throw Exception("Could not auto-discover an RSS feed at this URL.")
             val feed = fetchRssFeed(discoveredUrl)
             Pair(discoveredUrl, feed)
         }
     }
 
-    private fun extractRssUrlFromHtml(html: String, baseUrl: String): String? {
+    private fun extractRssUrlFromHtml(
+        html: String,
+        baseUrl: String,
+    ): String? {
         val linkTagRegex = Regex("""<link[^>]+>""", RegexOption.IGNORE_CASE)
         val typeRegex = Regex("""type=["']application/(rss|atom)\+xml["']""", RegexOption.IGNORE_CASE)
         val hrefRegex = Regex("""href=["']([^"']+)["']""", RegexOption.IGNORE_CASE)

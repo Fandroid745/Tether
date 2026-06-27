@@ -17,19 +17,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.tether.app.core.network.RssFetcher
-import com.tether.app.core.network.ArticleExtractor
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tether.app.core.domain.model.Article
 import com.tether.app.core.domain.model.ThemeMode
-import com.tether.app.feature.settings.ThemeViewModel
-import com.tether.app.feature.reader.ArticleReaderViewModel
-import com.tether.app.feature.reader.ExtractionState
 import com.tether.app.core.util.rememberShareHandler
+import com.tether.app.feature.settings.ThemeViewModel
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,10 +67,10 @@ fun ArticleReaderScreen(
                     .padding(padding),
         ) {
             val extractionState by articleReaderViewModel.extractionState.collectAsStateWithLifecycle()
-            
+
             val extractedContent = (extractionState as? ExtractionState.Success)?.content
             val isExtracting = extractionState is ExtractionState.Extracting
-            
+
             var isWebViewLoading by remember { mutableStateOf(true) }
 
             val infiniteTransition = rememberInfiniteTransition()

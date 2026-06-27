@@ -22,8 +22,10 @@ xmlutil = "0.86.3" # For kotlinx.serialization XML
 multiplatformSettings = "1.1.1"
 readability4j = "1.0.8"
 kotlinx-datetime = "0.6.0"
+materialKolor = "4.1.1"
 
 [libraries]
+materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core-ktx" }

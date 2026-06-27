@@ -1,71 +1,120 @@
 package com.tether.app.core.designsystem.theme
 
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Primary brand colors (Keeping your green accents)
-val md_theme_light_primary = Color(0xFF006C4C)
-val md_theme_light_onPrimary = Color(0xFFFFFFFF)
-val md_theme_light_primaryContainer = Color(0xFF89F8C7)
-val md_theme_light_onPrimaryContainer = Color(0xFF002114)
-val md_theme_light_secondary = Color(0xFF4C6357)
-val md_theme_light_onSecondary = Color(0xFFFFFFFF)
-val md_theme_light_secondaryContainer = Color(0xFFCEE9D9)
-val md_theme_light_onSecondaryContainer = Color(0xFF092016)
-val md_theme_light_error = Color(0xFFBA1A1A)
-val md_theme_light_errorContainer = Color(0xFFFFDAD6)
-val md_theme_light_onError = Color(0xFFFFFFFF)
-val md_theme_light_onErrorContainer = Color(0xFF410002)
+val primaryLight = Color(0xFF4C662B)
+val onPrimaryLight = Color(0xFFFFFFFF)
+val primaryContainerLight = Color(0xFFCDEDA3)
+val onPrimaryContainerLight = Color(0xFF354E16)
+val secondaryLight = Color(0xFF586249)
+val onSecondaryLight = Color(0xFFFFFFFF)
+val secondaryContainerLight = Color(0xFFDCE7C8)
+val onSecondaryContainerLight = Color(0xFF404A33)
+val tertiaryLight = Color(0xFF386663)
+val onTertiaryLight = Color(0xFFFFFFFF)
+val tertiaryContainerLight = Color(0xFFBCECE7)
+val onTertiaryContainerLight = Color(0xFF1F4E4B)
+val errorLight = Color(0xFFBA1A1A)
+val onErrorLight = Color(0xFFFFFFFF)
+val errorContainerLight = Color(0xFFFFDAD6)
+val onErrorContainerLight = Color(0xFF93000A)
+val backgroundLight = Color(0xFFF9FAEF)
+val onBackgroundLight = Color(0xFF1A1C16)
+val surfaceLight = Color(0xFFF9FAEF)
+val onSurfaceLight = Color(0xFF1A1C16)
+val surfaceVariantLight = Color(0xFFE1E4D5)
+val onSurfaceVariantLight = Color(0xFF44483D)
+val outlineLight = Color(0xFF75796C)
+val outlineVariantLight = Color(0xFFC5C8BA)
+val scrimLight = Color(0xFF000000)
+val inverseSurfaceLight = Color(0xFF2F312A)
+val inverseOnSurfaceLight = Color(0xFFF1F2E6)
+val inversePrimaryLight = Color(0xFFB1D18A)
+val surfaceDimLight = Color(0xFFDADBD0)
+val surfaceBrightLight = Color(0xFFF9FAEF)
+val surfaceContainerLowestLight = Color(0xFFFFFFFF)
+val surfaceContainerLowLight = Color(0xFFF3F4E9)
+val surfaceContainerLight = Color(0xFFEEEFE3)
+val surfaceContainerHighLight = Color(0xFFE8E9DE)
+val surfaceContainerHighestLight = Color(0xFFE2E3D8)
 
-// Neutral Light Backgrounds (Inspired by OpenNotes)
-val md_theme_light_background = Color(0xFFFFFFFF)
-val md_theme_light_onBackground = Color(0xFF1C1B1F)
-val md_theme_light_surface = Color(0xFFF5F5F5)
-val md_theme_light_onSurface = Color(0xFF1C1B1F)
-val md_theme_light_surfaceVariant = Color(0xFFEEEEEE)
-val md_theme_light_onSurfaceVariant = Color(0xFF49454F)
-val md_theme_light_surfaceContainer = Color(0xFFEEEEEE)
-val md_theme_light_surfaceContainerHigh = Color(0xFFE8E8E8)
-val md_theme_light_surfaceContainerHighest = Color(0xFFE0E0E0)
-val md_theme_light_outline = Color(0xFF707973)
-val md_theme_light_inverseOnSurface = Color(0xFFEFF1ED)
-val md_theme_light_inverseSurface = Color(0xFF2E312F)
-val md_theme_light_inversePrimary = Color(0xFF6CDBAC)
+val primaryDark = Color(0xFFB1D18A)
+val onPrimaryDark = Color(0xFF1F3701)
+val primaryContainerDark = Color(0xFF354E16)
+val onPrimaryContainerDark = Color(0xFFCDEDA3)
+val secondaryDark = Color(0xFFBFCBAD)
+val onSecondaryDark = Color(0xFF2A331E)
+val secondaryContainerDark = Color(0xFF404A33)
+val onSecondaryContainerDark = Color(0xFFDCE7C8)
+val tertiaryDark = Color(0xFFA0D0CB)
+val onTertiaryDark = Color(0xFF003735)
+val tertiaryContainerDark = Color(0xFF1F4E4B)
+val onTertiaryContainerDark = Color(0xFFBCECE7)
+val errorDark = Color(0xFFFFB4AB)
+val onErrorDark = Color(0xFF690005)
+val errorContainerDark = Color(0xFF93000A)
+val onErrorContainerDark = Color(0xFFFFDAD6)
+val backgroundDark = Color(0xFF12140E)
+val onBackgroundDark = Color(0xFFE2E3D8)
+val surfaceDark = Color(0xFF12140E)
+val onSurfaceDark = Color(0xFFE2E3D8)
+val surfaceVariantDark = Color(0xFF44483D)
+val onSurfaceVariantDark = Color(0xFFC5C8BA)
+val outlineDark = Color(0xFF8F9285)
+val outlineVariantDark = Color(0xFF44483D)
+val scrimDark = Color(0xFF000000)
+val inverseSurfaceDark = Color(0xFFE2E3D8)
+val inverseOnSurfaceDark = Color(0xFF2F312A)
+val inversePrimaryDark = Color(0xFF4C662B)
+val surfaceDimDark = Color(0xFF12140E)
+val surfaceBrightDark = Color(0xFF383A32)
+val surfaceContainerLowestDark = Color(0xFF0C0F09)
+val surfaceContainerLowDark = Color(0xFF1A1C16)
+val surfaceContainerDark = Color(0xFF1E201A)
+val surfaceContainerHighDark = Color(0xFF282B24)
+val surfaceContainerHighestDark = Color(0xFF33362E)
 
-// Dark brand colors
-val md_theme_dark_primary = Color(0xFF6CDBAC)
-val md_theme_dark_onPrimary = Color(0xFF003826)
-val md_theme_dark_primaryContainer = Color(0xFF005138)
-val md_theme_dark_onPrimaryContainer = Color(0xFF89F8C7)
-val md_theme_dark_secondary = Color(0xFFB3CCBD)
-val md_theme_dark_onSecondary = Color(0xFF1F352A)
-val md_theme_dark_secondaryContainer = Color(0xFF354B40)
-val md_theme_dark_onSecondaryContainer = Color(0xFFCEE9D9)
-val md_theme_dark_error = Color(0xFFFFB4AB)
-val md_theme_dark_errorContainer = Color(0xFF93000A)
-val md_theme_dark_onError = Color(0xFF690005)
-val md_theme_dark_onErrorContainer = Color(0xFFFFDAD6)
+object CustomColors {
+    var black = false
 
-// Neutral Dark Backgrounds (Inspired by OpenNotes)
-val md_theme_dark_background = Color(0xFF121212)
-val md_theme_dark_onBackground = Color(0xFFE1E3DF)
-val md_theme_dark_surface = Color(0xFF1E1E1E)
-val md_theme_dark_onSurface = Color(0xFFE1E3DF)
-val md_theme_dark_surfaceVariant = Color(0xFF2A2A2A)
-val md_theme_dark_onSurfaceVariant = Color(0xFFBFC9C2)
-val md_theme_dark_surfaceContainer = Color(0xFF2A2A2A)
-val md_theme_dark_surfaceContainerHigh = Color(0xFF333333)
-val md_theme_dark_surfaceContainerHighest = Color(0xFF3A3A3A)
-val md_theme_dark_outline = Color(0xFF8A938C)
-val md_theme_dark_inverseOnSurface = Color(0xFF191C1A)
-val md_theme_dark_inverseSurface = Color(0xFFE1E3DF)
-val md_theme_dark_inversePrimary = Color(0xFF006C4C)
+    val topBarColors: TopAppBarColors
+        @Composable get() =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = if (!black) colorScheme.surfaceContainer else colorScheme.surface,
+                scrolledContainerColor = if (!black) colorScheme.surfaceContainer else colorScheme.surface,
+            )
 
-// AMOLED Overrides
-val md_theme_oled_background = Color(0xFF000000)
-val md_theme_oled_surface = Color(0xFF000000)
-val md_theme_oled_surfaceVariant = Color(0xFF111111)
-val md_theme_oled_surfaceContainer = Color(0xFF111111)
-val md_theme_oled_surfaceContainerHigh = Color(0xFF1A1A1A)
-val md_theme_oled_surfaceContainerHighest = Color(0xFF262626)
-val md_theme_oled_surfaceContainerLow = Color(0xFF0A0A0A)
-val md_theme_oled_surfaceContainerLowest = Color(0xFF000000)
+    val detailPaneTopBarColors: TopAppBarColors
+        @Composable get() =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = if (!black) colorScheme.surfaceContainerLow else colorScheme.surface,
+                scrolledContainerColor = if (!black) colorScheme.surfaceContainerLow else colorScheme.surface,
+            )
+
+    val listItemColors: ListItemColors
+        @Composable get() =
+            ListItemDefaults.colors(
+                containerColor = if (!black) colorScheme.surfaceBright else colorScheme.surfaceContainerHigh,
+            )
+
+    val switchColors: SwitchColors
+        @Composable get() =
+            SwitchDefaults.colors(
+                checkedIconColor = colorScheme.primary,
+            )
+}
+
+val MaterialSeedColors =
+    listOf(
+        0xfffeb4a7L, 0xffffb3c0L, 0xfffcaaffL, 0xffb9c3ffL, 0xff62d3ffL,
+        0xff44d9f1L, 0xff52dbc9L, 0xff78dd77L, 0xff9fd75cL, 0xffc1d02dL,
+        0xfffabd00L, 0xffffb86eL, 0L,
+    )

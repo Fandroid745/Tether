@@ -21,7 +21,7 @@ actual fun ReaderWebView(
         factory = { context ->
             android.webkit.WebView(context).apply {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                
+
                 settings.apply {
                     loadsImagesAutomatically = true
                     cacheMode = android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK

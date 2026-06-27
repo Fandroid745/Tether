@@ -12,13 +12,17 @@ kotlin {
         compilations.all {
             kotlinOptions {
                 jvmTarget = "1.8"
+                freeCompilerArgs += listOf("-Xskip-metadata-version-check")
             }
         }
     }
 
     jvm("desktop") {
         compilations.all {
-            kotlinOptions.jvmTarget = "17"
+            kotlinOptions {
+                jvmTarget = "17"
+                freeCompilerArgs += listOf("-Xskip-metadata-version-check")
+            }
         }
     }
 
@@ -77,8 +81,10 @@ kotlin {
 
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.coroutines)
-            
+
             implementation(libs.kotlinx.datetime)
+
+            implementation(libs.materialKolor)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)

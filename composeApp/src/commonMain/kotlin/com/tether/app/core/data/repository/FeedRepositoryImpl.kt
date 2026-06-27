@@ -2,17 +2,17 @@ package com.tether.app.core.data.repository
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import com.tether.app.core.network.RssFetcher
-import com.tether.app.database.RssDatabase
 import com.tether.app.core.domain.model.Article
 import com.tether.app.core.domain.model.Feed
 import com.tether.app.core.domain.repository.FeedRepository
+import com.tether.app.core.network.RssFetcher
+import com.tether.app.core.util.parseRssDateStringToMillis
+import com.tether.app.database.ArticleEntity
+import com.tether.app.database.RssDatabase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import com.tether.app.database.ArticleEntity
-import com.tether.app.core.util.parseRssDateStringToMillis
 
 class FeedRepositoryImpl(
     private val database: RssDatabase,
