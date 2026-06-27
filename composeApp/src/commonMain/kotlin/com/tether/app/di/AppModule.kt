@@ -1,14 +1,15 @@
 package com.tether.app.di
 
 import com.russhwolf.settings.ObservableSettings
-import com.tether.app.data.network.RssFetcher
-import com.tether.app.data.repository.FeedRepositoryImpl
-import com.tether.app.data.repository.ThemeRepositoryImpl
+import com.tether.app.core.network.RssFetcher
+import com.tether.app.core.data.repository.FeedRepositoryImpl
+import com.tether.app.core.data.repository.ThemeRepositoryImpl
 import com.tether.app.database.RssDatabase
-import com.tether.app.domain.repository.FeedRepository
-import com.tether.app.domain.repository.ThemeRepository
-import com.tether.app.presentation.viewmodel.FeedListViewModel
-import com.tether.app.presentation.viewmodel.ThemeViewModel
+import com.tether.app.core.domain.repository.FeedRepository
+import com.tether.app.core.domain.repository.ThemeRepository
+import com.tether.app.feature.feed.FeedListViewModel
+import com.tether.app.feature.settings.ThemeViewModel
+import com.tether.app.feature.reader.ArticleReaderViewModel
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
@@ -37,4 +38,5 @@ val sharedModule =
 
         factory { FeedListViewModel(get()) }
         factory { ThemeViewModel(get()) }
+        factory { ArticleReaderViewModel(get()) }
     }
