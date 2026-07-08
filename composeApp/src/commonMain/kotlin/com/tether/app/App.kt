@@ -112,6 +112,12 @@ fun App() {
                             }
                             scope.launch { drawerState.close() }
                         },
+                        onSettingsClick = {
+                            if (!backStack.contains(AppScreen.SETTINGS)) {
+                                backStack.add(AppScreen.SETTINGS)
+                            }
+                            scope.launch { drawerState.close() }
+                        }
                     )
                 },
             ) {

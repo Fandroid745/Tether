@@ -3,6 +3,7 @@ package com.tether.app.core.network
 import com.tether.app.core.network.model.RssFeed
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import nl.adaptivity.xmlutil.serialization.XML
 
@@ -99,8 +100,8 @@ class RssFetcher(private val client: HttpClient) {
 
     suspend fun fetchHtml(url: String): String {
         return client.get(url) {
-            io.ktor.client.request.header(io.ktor.http.HttpHeaders.UserAgent, "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
-            io.ktor.client.request.header(io.ktor.http.HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
+            header(io.ktor.http.HttpHeaders.UserAgent, "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+            header(io.ktor.http.HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
         }.bodyAsText()
     }
 }

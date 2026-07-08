@@ -31,6 +31,8 @@ class FeedListViewModel(
     private val _selectedFeedId = MutableStateFlow<Long?>(null)
     private val _showBookmarkedOnly = MutableStateFlow(false)
     private val _searchQuery = MutableStateFlow("")
+    private val _blockedKeywords = MutableStateFlow<List<String>>(emptyList())
+    val blockedKeywords: StateFlow<List<String>> = _blockedKeywords
 
     val uiState: StateFlow<FeedListUiState> =
         combine(
@@ -41,6 +43,7 @@ class FeedListViewModel(
             _isLoading,
             _error,
             _searchQuery,
+            _blockedKeywords,
         ) { values ->
             @Suppress("UNCHECKED_CAST")
             val feeds = values[0] as List<Feed>
@@ -52,6 +55,9 @@ class FeedListViewModel(
             val isLoading = values[4] as Boolean
             val error = values[5] as String?
             val searchQuery = values[6] as String
+            
+            @Suppress("UNCHECKED_CAST")
+            val blockedKeywords = values[7] as List<String>
 
             var filteredArticles =
                 if (showBookmarkedOnly) {
@@ -69,6 +75,17 @@ class FeedListViewModel(
                             it.description.contains(searchQuery, ignoreCase = true)
                     }
             }
+
+            if (blockedKeywords.isNotEmpty()) {
+                filteredArticles =
+                    filteredArticles.filter { article ->
+                        blockedKeywords.none { keyword ->
+                            article.title.contains(keyword as CharSequence, ignoreCase = true) ||
+                                article.description.contains(keyword as CharSequence, ignoreCase = true)
+                        }
+                    }
+            }
+
             FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery)
         }.stateIn(
             scope = viewModelScope,
@@ -153,5 +170,13 @@ class FeedListViewModel(
 
     fun clearError() {
         _error.update { null }
+    }
+
+    fun addBlockedKeyword(keyword: String) {
+        _blockedKeywords.update { it + keyword }
+    }
+
+    fun removeBlockedKeyword(keyword: String) {
+        _blockedKeywords.update { it - keyword }
     }
 }

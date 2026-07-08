@@ -57,6 +57,11 @@
     <string name="delete">Delete</string>
     <string name="edit_feed">Edit Feed</string>
     <string name="open_website">Open Website</string>
+    <string name="save_for_offline">Save for Offline</string>
+    <string name="save_for_offline_desc">Download articles automatically</string>
+    <string name="reader_mode_default">Reader Mode by Default</string>
+    <string name="reader_mode_default_desc">Always open articles in reader mode</string>
+    <string name="feed_title">Feed Title</string>
     
     <!-- Appearance Settings -->
     <string name="theme">Theme</string>
