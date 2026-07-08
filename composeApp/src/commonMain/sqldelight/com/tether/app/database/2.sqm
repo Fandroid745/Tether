@@ -1,0 +1,6 @@
+ALTER TABLE feedEntity ADD COLUMN category TEXT;
+
+CREATE TABLE blockedKeywordEntity (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    keyword TEXT NOT NULL UNIQUE
+);
