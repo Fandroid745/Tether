@@ -18,10 +18,32 @@ class RssFetcher(private val client: HttpClient) {
         val response = client.get(url)
         var bodyText = response.bodyAsText()
 
-        // Pre-process XML to bypass strict namespace parsing issues in xmlutil
-        bodyText =
-            bodyText.replace(Regex("<content:encoded[^>]*>"), "<contentEncoded>")
-                .replace("</content:encoded>", "</contentEncoded>")
+        // If it's an Atom feed, translate its tags to RSS 2.0 format on the fly
+        if (bodyText.contains("<feed") && !bodyText.contains("<rss")) {
+            bodyText = bodyText
+                .replace(Regex("<feed[^>]*>"), "<rss><channel>")
+                .replace("</feed>", "</channel></rss>")
+                .replace(Regex("<entry[^>]*>"), "<item>")
+                .replace("</entry>", "</item>")
+                .replace(Regex("<published[^>]*>"), "<pubDate>")
+                .replace("</published>", "</pubDate>")
+                .replace(Regex("<updated[^>]*>"), "<pubDate>")
+                .replace("</updated>", "</pubDate>")
+                .replace(Regex("<summary[^>]*>"), "<description>")
+                .replace("</summary>", "</description>")
+                .replace(Regex("<content[^>]*>"), "<contentEncoded>")
+                .replace("</content>", "</contentEncoded>")
+            
+            // For link, Atom uses <link href="url"/> instead of <link>url</link>
+            bodyText = bodyText.replace(Regex("""<link[^>]*href=["']([^"']+)["'][^>]*>""")) { matchResult ->
+                "<link>${matchResult.groupValues[1]}</link>"
+            }
+        } else {
+            // Pre-process XML to bypass strict namespace parsing issues in xmlutil
+            bodyText =
+                bodyText.replace(Regex("<content:encoded[^>]*>"), "<contentEncoded>")
+                    .replace("</content:encoded>", "</contentEncoded>")
+        }
 
         return xmlFormat.decodeFromString(RssFeed.serializer(), bodyText)
     }
@@ -76,6 +98,9 @@ class RssFetcher(private val client: HttpClient) {
     }
 
     suspend fun fetchHtml(url: String): String {
-        return client.get(url).bodyAsText()
+        return client.get(url) {
+            io.ktor.client.request.header(io.ktor.http.HttpHeaders.UserAgent, "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+            io.ktor.client.request.header(io.ktor.http.HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
+        }.bodyAsText()
     }
 }

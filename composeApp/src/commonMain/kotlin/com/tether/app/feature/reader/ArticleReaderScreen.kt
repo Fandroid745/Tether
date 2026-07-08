@@ -172,32 +172,8 @@ fun ArticleReaderScreen(
                     contentHtml = contentHtml,
                     isWebViewMode = !isReaderMode,
                     themeConfig = themeConfig,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .offset(x = if (isExtracting || isWebViewLoading) 10000.dp else 0.dp),
+                    modifier = Modifier.fillMaxSize(),
                 )
-
-                if (isExtracting || isWebViewLoading) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(
-                            progress = { 0.75f },
-                            modifier =
-                                Modifier
-                                    .size(48.dp)
-                                    .graphicsLayer { rotationZ = rotationAngle },
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 4.dp,
-                            strokeCap = StrokeCap.Round,
-                        )
-                    }
-                }
 
                 // Material 3 Expressive Floating Toolbar
                 Surface(
