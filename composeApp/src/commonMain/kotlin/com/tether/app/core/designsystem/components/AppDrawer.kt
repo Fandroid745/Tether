@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,6 +31,7 @@ fun AppDrawer(
     onAddFeedClick: () -> Unit,
     onImportClick: () -> Unit,
     onExportClick: () -> Unit,
+    onSettingsClick: () -> Unit,
 ) {
     ModalDrawerSheet {
         Column(
@@ -39,16 +41,23 @@ fun AppDrawer(
                     .width(320.dp)
                     .padding(16.dp),
         ) {
-            Text(
-                text = stringResource(Res.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = stringResource(Res.string.app_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(Res.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                IconButton(onClick = {
+                    onSettingsClick()
+                    scope.launch { drawerState.close() }
+                }) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings")
+                }
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             LazyColumn(

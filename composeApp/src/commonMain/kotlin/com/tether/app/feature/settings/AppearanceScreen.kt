@@ -162,6 +162,9 @@ fun AppearanceScreen(
                     shape = SegmentedShapes.Bottom,
                 )
             }
+            item {
+                Spacer(modifier = Modifier.height(32.dp))
+            }
         }
     }
 }
