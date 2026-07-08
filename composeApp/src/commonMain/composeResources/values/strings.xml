@@ -41,7 +41,22 @@
     <string name="data_storage">Data &amp; Storage</string>
     <string name="data_storage_desc">Manage cache and offline articles</string>
     <string name="about">About</string>
+    <string name="about_desc">App version and information</string>
     <string name="version">Version 1.0.0</string>
+    <string name="behavior">Behavior</string>
+    <string name="behavior_desc">Customize app behavior</string>
+    <string name="manage_feeds">Manage Feeds</string>
+    <string name="manage_feeds_desc">Add, edit, or remove feeds</string>
+    <string name="blocked_keywords">Blocked Keywords</string>
+    <string name="blocked_keywords_desc">Hide articles containing specific words</string>
+    <string name="open_source">Open Source</string>
+    <string name="open_source_desc">View source code and licenses</string>
+    <string name="source_code">Source Code</string>
+    <string name="github">GitHub</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit_feed">Edit Feed</string>
+    <string name="open_website">Open Website</string>
     
     <!-- Appearance Settings -->
     <string name="theme">Theme</string>
