@@ -1,4 +1,3 @@
- *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
 package com.tether.app.core.network
 
 import android.content.Context
