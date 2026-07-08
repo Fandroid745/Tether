@@ -19,12 +19,34 @@ fun parseRssDateStringToMillis(dateStr: String): Long {
         try {
             val format2 =
                 DateTimeComponents.Format {
-                    byUnicodePattern("EEE, dd MMM yyyy HH:mm:ss z")
+                    byUnicodePattern("EEE, d MMM yyyy HH:mm:ss Z")
                 }
             val components2 = DateTimeComponents.parse(dateStr.trim(), format2)
             components2.toInstantUsingOffset().toEpochMilliseconds()
         } catch (e2: Exception) {
-            Clock.System.now().toEpochMilliseconds()
+            try {
+                val format3 =
+                    DateTimeComponents.Format {
+                        byUnicodePattern("EEE, dd MMM yyyy HH:mm:ss z")
+                    }
+                val components3 = DateTimeComponents.parse(dateStr.trim(), format3)
+                components3.toInstantUsingOffset().toEpochMilliseconds()
+            } catch (e3: Exception) {
+                try {
+                    val format4 =
+                        DateTimeComponents.Format {
+                            byUnicodePattern("EEE, d MMM yyyy HH:mm:ss z")
+                        }
+                    val components4 = DateTimeComponents.parse(dateStr.trim(), format4)
+                    components4.toInstantUsingOffset().toEpochMilliseconds()
+                } catch (e4: Exception) {
+                    try {
+                        Instant.parse(dateStr.trim()).toEpochMilliseconds()
+                    } catch (e5: Exception) {
+                        Clock.System.now().toEpochMilliseconds()
+                    }
+                }
+            }
         }
     }
 }
