@@ -21,6 +21,7 @@
 package com.tether.app.core.util
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.ClipboardManager
 import kotlinx.datetime.*
 import kotlinx.datetime.format.*
 import kotlin.time.Clock
@@ -120,4 +121,4 @@ expect fun SystemBackHandler(
     onBack: () -> Unit,
 )
 
-expect suspend fun androidx.compose.ui.platform.ClipboardManager.setTextKmp(text: String)
+expect suspend fun ClipboardManager.setTextKmp(text: String)

@@ -18,6 +18,9 @@
 
 package com.tether.app.feature.reader
 
+import android.graphics.Color
+import android.view.View
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -37,21 +40,21 @@ actual fun ReaderWebView(
 
     AndroidView(
         factory = { context ->
-            android.webkit.WebView(context).apply {
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            WebView(context).apply {
+                setBackgroundColor(Color.TRANSPARENT)
 
                 settings.apply {
                     loadsImagesAutomatically = true
-                    cacheMode = android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK
+                    cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
                     domStorageEnabled = true
                     databaseEnabled = true
                 }
-                setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
                 webViewClient =
-                    object : android.webkit.WebViewClient() {
+                    object : WebViewClient() {
                         override fun onPageFinished(
-                            view: android.webkit.WebView?,
+                            view: WebView?,
                             url: String?,
                         ) {
                             super.onPageFinished(view, url)

@@ -20,6 +20,7 @@ package com.tether.app.core.util
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.ClipboardManager
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
@@ -33,7 +34,7 @@ actual fun SystemBackHandler(
     // Desktop does not have a system back button
 }
 
-actual suspend fun androidx.compose.ui.platform.ClipboardManager.setTextKmp(text: String) {
+actual suspend fun ClipboardManager.setTextKmp(text: String) {
     try {
         val selection = StringSelection(text)
         Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)

@@ -20,6 +20,7 @@ package com.tether.app.core.network
 
 import android.content.Context
 import androidx.work.CoroutineWorker
+import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.tether.app.core.domain.repository.FeedRepository
 import org.koin.core.component.KoinComponent
@@ -34,18 +35,18 @@ class SyncWorker(
 
     private val feedRepository: FeedRepository by inject()
 
-    override suspend fun doWork(): androidx.work.ListenableWorker.Result {
+    override suspend fun doWork(): Result {
         return try {
             // Wake up, ping all RSS servers, save to database, extract text for offline, then go back to sleep.
             val result = feedRepository.syncAllFeeds()
             if (result.isSuccess) {
-                androidx.work.ListenableWorker.Result.success()
+                Result.success()
             } else {
-                androidx.work.ListenableWorker.Result.retry()
+                Result.retry()
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            androidx.work.ListenableWorker.Result.retry()
+            Result.retry()
         }
     }
 }

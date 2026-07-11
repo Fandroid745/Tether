@@ -21,8 +21,8 @@ package com.tether.app.core.util
 import android.content.ClipData
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 
 actual fun isMobilePlatform(): Boolean = true
 
@@ -36,6 +36,6 @@ actual fun SystemBackHandler(
     }
 }
 
-actual suspend fun androidx.compose.ui.platform.ClipboardManager.setTextKmp(text: String) {
-    this.setText(androidx.compose.ui.text.AnnotatedString(text))
+actual suspend fun ClipboardManager.setTextKmp(text: String) {
+    this.setText(AnnotatedString(text))
 }
