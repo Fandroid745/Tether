@@ -50,6 +50,7 @@ kotlin {
             implementation(libs.sqldelight.android)
             implementation(libs.koin.android)
             implementation(libs.readability4j)
+            implementation(libs.androidx.work.runtime.ktx)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -64,7 +65,13 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.compose)
 
             implementation(libs.androidx.navigation3.runtime)
-            implementation(libs.androidx.navigation3.ui)
+            implementation(libs.androidx.navigation3.ui.get().toString()) {
+                exclude(group = "androidx.compose.ui")
+                exclude(group = "androidx.compose.animation")
+                exclude(group = "androidx.compose.foundation")
+                exclude(group = "androidx.compose.runtime")
+                exclude(group = "androidx.compose.material3")
+            }
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.core)
@@ -88,6 +95,10 @@ kotlin {
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.skiko.awt.runtime.linux.x64)
+            implementation(libs.skiko.awt.runtime.macos.x64)
+            implementation(libs.skiko.awt.runtime.macos.arm64)
+            implementation(libs.skiko.awt.runtime.windows.x64)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.java)
             implementation(libs.sqldelight.sqlite)
@@ -126,8 +137,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     dependencies {
-        debugImplementation("androidx.compose.ui:ui-tooling:1.6.1")
-        implementation("androidx.work:work-runtime-ktx:2.9.0")
+        debugImplementation(libs.androidx.compose.ui.tooling)
     }
 }
 

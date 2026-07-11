@@ -7,8 +7,8 @@ androidx-activityCompose = "1.9.0"
 androidx-appcompat = "1.6.1"
 androidx-core-ktx = "1.13.1"
 androidx-lifecycle = "2.8.0"
-compose-plugin = "1.7.0"
-kotlin = "2.0.0"
+compose-plugin = "1.10.0"
+kotlin = "2.1.0"
 ktor = "2.3.11"
 sqldelight = "2.0.2"
 koin = "3.5.6"
@@ -21,8 +21,11 @@ detekt = "1.23.6"
 xmlutil = "0.86.3" # For kotlinx.serialization XML
 multiplatformSettings = "1.1.1"
 readability4j = "1.0.8"
-kotlinx-datetime = "0.6.0"
-materialKolor = "4.1.1"
+kotlinx-datetime = "0.7.1"
+materialKolor = "2.0.0"
+work = "2.9.0"
+androidx-compose-ui = "1.6.1"
+skiko = "0.8.15"
 
 [libraries]
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
@@ -35,6 +38,12 @@ androidx-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3Core" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+skiko-awt-runtime-linux-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-x64", version.ref = "skiko" }
+skiko-awt-runtime-macos-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-x64", version.ref = "skiko" }
+skiko-awt-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-arm64", version.ref = "skiko" }
+skiko-awt-runtime-windows-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-x64", version.ref = "skiko" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "androidx-compose-ui" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

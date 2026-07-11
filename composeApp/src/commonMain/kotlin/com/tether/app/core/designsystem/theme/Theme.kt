@@ -1,3 +1,21 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,7 +25,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.PaletteStyle
-import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.rememberDynamicColorScheme
 import com.tether.app.core.domain.model.ThemeConfig
 import com.tether.app.core.domain.model.ThemeMode
@@ -127,13 +144,12 @@ fun NewsReaderTheme(
 
     val dynamicColorScheme =
         rememberDynamicColorScheme(
-            seedColor =
+            primary =
                 when (seedColor) {
                     Color.White -> colorScheme.primary
                     else -> seedColor
                 },
             isDark = darkTheme,
-            specVersion = if (blackTheme && darkTheme) ColorSpec.SpecVersion.SPEC_2021 else ColorSpec.SpecVersion.SPEC_2025,
             isAmoled = blackTheme && darkTheme,
             style = PaletteStyle.TonalSpot,
         )

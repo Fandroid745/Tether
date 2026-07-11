@@ -1,0 +1,142 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ArticleReaderScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ArticleReaderScreen( article: Article, onToggleBookmark: (Boolean) -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, themeViewModel: ThemeViewModel = koinInject(), articleReaderViewModel: ArticleReaderViewModel = koinInject(), )</ID>
+    <ID>CyclomaticComplexMethod:Theme.kt$@Composable fun NewsReaderTheme( themeConfig: ThemeConfig, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:App.kt$@Composable fun App()</ID>
+    <ID>FunctionNaming:AppDrawer.kt$@Composable fun AppDrawer( uiState: FeedListUiState, viewModel: FeedListViewModel, drawerState: DrawerState, scope: CoroutineScope, onAddFeedClick: () -&gt; Unit, onImportClick: () -&gt; Unit, onExportClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AppearanceScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AppearanceScreen( themeConfig: ThemeConfig, onUpdateTheme: (ThemeConfig) -&gt; Unit, onBackClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ArticleReaderScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ArticleReaderScreen( article: Article, onToggleBookmark: (Boolean) -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, themeViewModel: ThemeViewModel = koinInject(), articleReaderViewModel: ArticleReaderViewModel = koinInject(), )</ID>
+    <ID>FunctionNaming:FeedDialogs.kt$@Composable fun AddFeedDialog( onDismiss: () -&gt; Unit, onConfirm: (String) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FeedDialogs.kt$@Composable fun ExportOpmlDialog( opmlContent: String, onDismiss: () -&gt; Unit, onCopy: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FeedDialogs.kt$@Composable fun ImportOpmlDialog( onDismiss: () -&gt; Unit, onConfirm: (String) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FeedListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ArticleItem( article: Article, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:FeedListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedListScreen( onArticleClick: (Article) -&gt; Unit, onSettingsClick: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onAddFeedClick: () -&gt; Unit, modifier: Modifier = Modifier, viewModel: FeedListViewModel = koinInject(), )</ID>
+    <ID>FunctionNaming:OnboardingScreen.kt$@Composable fun OnboardingScreen(onFinishOnboarding: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PlatformUtils.android.kt$@Composable actual fun SystemBackHandler( enabled: Boolean, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PlatformUtils.desktop.kt$@Composable actual fun SystemBackHandler( enabled: Boolean, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PlatformUtils.kt$@Composable expect fun SystemBackHandler( enabled: Boolean = true, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@Composable fun ColorPickerButton( color: Color, isSelected: Boolean, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@Composable fun ColorSchemePickerRow( currentColor: Long, isDynamicColor: Boolean, onColorChange: (Long) -&gt; Unit, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), colorSchemes: List&lt;Long&gt; = MaterialSeedColors, )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@Composable fun SettingItem( modifier: Modifier = Modifier, title: String, subtitle: String? = null, icon: ImageVector, onClick: (() -&gt; Unit)? = null, trailing: @Composable (() -&gt; Unit)? = null, isFirst: Boolean = false, isLast: Boolean = false, )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@Composable fun SettingItemRow( modifier: Modifier = Modifier, title: String, subtitle: String? = null, icon: ImageVector, onClick: (() -&gt; Unit)? = null, trailing: @Composable (() -&gt; Unit)? = null, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@Composable fun SettingsSwitch( isChecked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingItem.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ThemeModePickerRow( currentThemeMode: ThemeMode, onThemeModeChange: (ThemeMode) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen( onNavigateToAppearance: () -&gt; Unit, onBackClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun NewsReaderTheme( themeConfig: ThemeConfig, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:WebView.android.kt$@Composable actual fun ReaderWebView( contentHtml: String, isWebViewMode: Boolean, themeConfig: ThemeConfig, modifier: Modifier, onPageLoaded: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:WebView.desktop.kt$@Composable actual fun ReaderWebView( contentHtml: String, isWebViewMode: Boolean, themeConfig: ThemeConfig, modifier: Modifier, onPageLoaded: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:WebView.kt$@Composable expect fun ReaderWebView( contentHtml: String, isWebViewMode: Boolean, themeConfig: ThemeConfig, modifier: Modifier = Modifier, onPageLoaded: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:App.kt$@Composable fun App()</ID>
+    <ID>LongMethod:AppDrawer.kt$@Composable fun AppDrawer( uiState: FeedListUiState, viewModel: FeedListViewModel, drawerState: DrawerState, scope: CoroutineScope, onAddFeedClick: () -&gt; Unit, onImportClick: () -&gt; Unit, onExportClick: () -&gt; Unit, )</ID>
+    <ID>LongMethod:AppearanceScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AppearanceScreen( themeConfig: ThemeConfig, onUpdateTheme: (ThemeConfig) -&gt; Unit, onBackClick: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ArticleReaderScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ArticleReaderScreen( article: Article, onToggleBookmark: (Boolean) -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, themeViewModel: ThemeViewModel = koinInject(), articleReaderViewModel: ArticleReaderViewModel = koinInject(), )</ID>
+    <ID>LongMethod:FeedListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedListScreen( onArticleClick: (Article) -&gt; Unit, onSettingsClick: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onAddFeedClick: () -&gt; Unit, modifier: Modifier = Modifier, viewModel: FeedListViewModel = koinInject(), )</ID>
+    <ID>LongMethod:OnboardingScreen.kt$@Composable fun OnboardingScreen(onFinishOnboarding: () -&gt; Unit)</ID>
+    <ID>LongMethod:SettingsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen( onNavigateToAppearance: () -&gt; Unit, onBackClick: () -&gt; Unit, )</ID>
+    <ID>LongMethod:WebView.desktop.kt$@Composable actual fun ReaderWebView( contentHtml: String, isWebViewMode: Boolean, themeConfig: ThemeConfig, modifier: Modifier, onPageLoaded: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:AppDrawer.kt$( uiState: FeedListUiState, viewModel: FeedListViewModel, drawerState: DrawerState, scope: CoroutineScope, onAddFeedClick: () -&gt; Unit, onImportClick: () -&gt; Unit, onExportClick: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:ArticleReaderScreen.kt$( article: Article, onToggleBookmark: (Boolean) -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier, themeViewModel: ThemeViewModel = koinInject(), articleReaderViewModel: ArticleReaderViewModel = koinInject(), )</ID>
+    <ID>LongParameterList:FeedListScreen.kt$( onArticleClick: (Article) -&gt; Unit, onSettingsClick: () -&gt; Unit, onOpenDrawer: () -&gt; Unit, onAddFeedClick: () -&gt; Unit, modifier: Modifier = Modifier, viewModel: FeedListViewModel = koinInject(), )</ID>
+    <ID>LongParameterList:SettingItem.kt$( modifier: Modifier = Modifier, title: String, subtitle: String? = null, icon: ImageVector, onClick: (() -&gt; Unit)? = null, trailing: @Composable (() -&gt; Unit)? = null, isFirst: Boolean = false, isLast: Boolean = false, )</ID>
+    <ID>LongParameterList:SettingItem.kt$( modifier: Modifier = Modifier, title: String, subtitle: String? = null, icon: ImageVector, onClick: (() -&gt; Unit)? = null, trailing: @Composable (() -&gt; Unit)? = null, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), )</ID>
+    <ID>MagicNumber:App.kt$1000L</ID>
+    <ID>MagicNumber:App.kt$15</ID>
+    <ID>MagicNumber:App.kt$300</ID>
+    <ID>MagicNumber:App.kt$60</ID>
+    <ID>MagicNumber:AppearanceScreen.kt$0xFF000000</ID>
+    <ID>MagicNumber:AppearanceScreen.kt$16</ID>
+    <ID>MagicNumber:ArticleReaderScreen.kt$1000</ID>
+    <ID>MagicNumber:ArticleReaderScreen.kt$16</ID>
+    <ID>MagicNumber:ArticleReaderScreen.kt$255</ID>
+    <ID>MagicNumber:ArticleReaderScreen.kt$50</ID>
+    <ID>MagicNumber:ArticleReaderScreen.kt$800</ID>
+    <ID>MagicNumber:ArticleReaderViewModel.kt$ArticleReaderViewModel$500</ID>
+    <ID>MagicNumber:FeedListScreen.kt$1000</ID>
+    <ID>MagicNumber:FeedListViewModel.kt$FeedListViewModel$3</ID>
+    <ID>MagicNumber:FeedListViewModel.kt$FeedListViewModel$4</ID>
+    <ID>MagicNumber:FeedListViewModel.kt$FeedListViewModel$5</ID>
+    <ID>MagicNumber:FeedListViewModel.kt$FeedListViewModel$6</ID>
+    <ID>MagicNumber:PlatformUtils.kt$12</ID>
+    <ID>MagicNumber:Theme.kt$0xFF000000</ID>
+    <ID>MagicNumber:Theme.kt$16</ID>
+    <ID>MatchingDeclarationName:ArticleExtractor.android.kt$ArticleExtractor</ID>
+    <ID>MatchingDeclarationName:ArticleExtractor.desktop.kt$ArticleExtractor</ID>
+    <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingPage</ID>
+    <ID>MaxLineLength:AppDrawer.kt$icon = { Icon(Icons.Outlined.BookmarkBorder, contentDescription = stringResource(Res.string.bookmarks)) }</ID>
+    <ID>MaxLineLength:AppModule.kt$ioDispatcher = Dispatchers.Default</ID>
+    <ID>MaxLineLength:AppearanceScreen.kt$val currentSeedLong = themeConfig.seedColorHex?.removePrefix("#")?.toLongOrNull(16)?.let { it or 0xFF000000 } ?: 0L</ID>
+    <ID>MaxLineLength:ArticleReaderScreen.kt$imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder</ID>
+    <ID>MaxLineLength:ArticleReaderScreen.kt$tint = if (isBookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current</ID>
+    <ID>MaxLineLength:FeedListScreen.kt$imageVector = if (uiState.searchQuery.isNotEmpty()) Icons.Default.Search else Icons.AutoMirrored.Filled.List</ID>
+    <ID>MaxLineLength:OnboardingScreen.kt$Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(Res.string.onboarding_next))</ID>
+    <ID>MaxLineLength:Theme.kt$specVersion = if (blackTheme &amp;&amp; darkTheme) ColorSpec.SpecVersion.SPEC_2021 else ColorSpec.SpecVersion.SPEC_2025</ID>
+    <ID>MaxLineLength:Theme.kt$themeConfig.useDynamicColor -&gt; getDynamicColorScheme(darkTheme) ?: (if (darkTheme) darkScheme else lightScheme)</ID>
+    <ID>MaxLineLength:WebView.desktop.kt$text = "To view the full article with modern formatting, CSS, and interactive media, click the button below to open it in your system browser."</ID>
+    <ID>NestedBlockDepth:RssFetcher.kt$RssFetcher$private fun extractRssUrlFromHtml( html: String, baseUrl: String, ): String?</ID>
+    <ID>SwallowedException:ArticleExtractor.android.kt$ArticleExtractor$e: Exception</ID>
+    <ID>SwallowedException:ArticleExtractor.desktop.kt$ArticleExtractor$e: Exception</ID>
+    <ID>SwallowedException:ArticleReaderViewModel.kt$ArticleReaderViewModel$e: Exception</ID>
+    <ID>SwallowedException:PlatformUtils.desktop.kt$e: Exception</ID>
+    <ID>SwallowedException:PlatformUtils.kt$e2: Exception</ID>
+    <ID>SwallowedException:PlatformUtils.kt$e: Exception</ID>
+    <ID>SwallowedException:RssFetcher.kt$RssFetcher$e: Exception</ID>
+    <ID>SwallowedException:ShareUtils.desktop.kt$e: Exception</ID>
+    <ID>SwallowedException:Theme.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ArticleExtractor.android.kt$ArticleExtractor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ArticleExtractor.desktop.kt$ArticleExtractor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ArticleReaderViewModel.kt$ArticleReaderViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FeedRepositoryImpl.kt$FeedRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlatformUtils.desktop.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlatformUtils.kt$e2: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlatformUtils.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RssFetcher.kt$RssFetcher$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ShareUtils.desktop.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Theme.kt$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:FeedRepositoryImpl.kt$FeedRepositoryImpl$throw Exception("Invalid RSS feed: missing channel")</ID>
+    <ID>TooGenericExceptionThrown:RssFetcher.kt$RssFetcher$throw Exception("Could not auto-discover an RSS feed at this URL.")</ID>
+    <ID>UnusedParameter:SettingItem.kt$isFirst: Boolean = false</ID>
+    <ID>UnusedParameter:SettingItem.kt$isLast: Boolean = false</ID>
+    <ID>UnusedPrivateProperty:FeedListScreen.kt$val scope = rememberCoroutineScope()</ID>
+    <ID>UnusedPrivateProperty:SettingsScreen.kt$val versionName = "1.0"</ID>
+    <ID>WildcardImport:App.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:App.kt$import androidx.navigation3.runtime.*</ID>
+    <ID>WildcardImport:App.kt$import androidx.navigation3.scene.*</ID>
+    <ID>WildcardImport:App.kt$import androidx.navigation3.ui.*</ID>
+    <ID>WildcardImport:AppDrawer.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:AppDrawer.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:AppDrawer.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:AppDrawer.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:AppearanceScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:AppearanceScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:AppearanceScreen.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:ArticleReaderScreen.kt$import androidx.compose.animation.core.*</ID>
+    <ID>WildcardImport:ArticleReaderScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:ArticleReaderScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:ArticleReaderScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:FeedDialogs.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:FeedDialogs.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:FeedDialogs.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:FeedDialogs.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import androidx.compose.animation.core.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import androidx.compose.material.icons.filled.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:FeedListScreen.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:OnboardingScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:OnboardingScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:OnboardingScreen.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:PlatformUtils.kt$import kotlinx.datetime.*</ID>
+    <ID>WildcardImport:PlatformUtils.kt$import kotlinx.datetime.format.*</ID>
+    <ID>WildcardImport:SettingItem.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SettingItem.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SettingItem.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:SettingsScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SettingsScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SettingsScreen.kt$import newsreader.composeapp.generated.resources.*</ID>
+    <ID>WildcardImport:WebView.desktop.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:WebView.desktop.kt$import androidx.compose.material3.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

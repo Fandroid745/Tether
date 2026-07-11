@@ -1,3 +1,21 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app.feature.reader
 
 import androidx.compose.foundation.background
@@ -85,12 +103,17 @@ actual fun ReaderWebView(
             }
         }
     } else {
+        // JEditorPane only supports HTML 3.2. Unsupported HTML5 tags can cause truncation.
+        val sanitizedHtml = contentHtml
+            .replace(Regex("(?i)</?(figure|picture|svg|nav|aside|header|footer|main|article|section|path|g)[^>]*>"), "")
+            .replace(Regex("(?i)<script[^>]*>.*?</script>", RegexOption.DOT_MATCHES_ALL), "")
+            
         SwingPanel(
             factory = {
                 val editorPane =
                     JEditorPane().apply {
                         contentType = "text/html"
-                        text = contentHtml
+                        text = sanitizedHtml
                         isEditable = false
                         background = javaBgColor
                     }
@@ -106,7 +129,7 @@ actual fun ReaderWebView(
             update = { scrollPane ->
                 val editorPane = scrollPane.viewport.view as JEditorPane
                 editorPane.background = javaBgColor
-                editorPane.text = contentHtml
+                editorPane.text = sanitizedHtml
                 scrollPane.background = javaBgColor
                 scrollPane.viewport.background = javaBgColor
             },

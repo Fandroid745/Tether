@@ -1,9 +1,26 @@
+--
+-- Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+--
+-- This program is free software; you can redistribute it and/or modify it under
+-- the terms of the GNU General Public License as published by the Free Software
+-- Foundation; either version 3 of the License, or (at your option) any later
+-- version.
+--
+-- This program is distributed in the hope that it will be useful, but WITHOUT ANY
+-- WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+-- PARTICULAR PURPOSE. See the GNU General Public License for more details.
+--
+-- You should have received a copy of the GNU General Public License along with
+-- this program.  If not, see <http://www.gnu.org/licenses/>.
+--
+
 CREATE TABLE feedEntity (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     url TEXT NOT NULL UNIQUE,
     link TEXT NOT NULL,
-    description TEXT NOT NULL
+    description TEXT NOT NULL,
+    category TEXT
 );
 
 CREATE TABLE articleEntity (
@@ -25,11 +42,20 @@ SELECT *, (SELECT COUNT(*) FROM articleEntity WHERE feedId = feedEntity.id AND i
 FROM feedEntity;
 
 insertFeed:
-INSERT OR REPLACE INTO feedEntity(title, url, link, description)
-VALUES (?, ?, ?, ?);
+INSERT OR REPLACE INTO feedEntity(title, url, link, description, category)
+VALUES (?, ?, ?, ?, ?);
 
 deleteFeed:
 DELETE FROM feedEntity WHERE id = ?;
+
+deleteOldArticles:
+DELETE FROM articleEntity WHERE isBookmarked = 0 AND pubDate < ?;
+
+updateArticleContent:
+UPDATE articleEntity SET content = ? WHERE id = ?;
+
+updateFeed:
+UPDATE feedEntity SET title = ?, url = ?, category = ? WHERE id = ?;
 
 selectFeedByUrl:
 SELECT * FROM feedEntity WHERE url = ?;
@@ -51,7 +77,8 @@ INSERT INTO articleEntity(feedId, title, link, description, content, pubDate, im
 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(link) DO UPDATE SET
     description = excluded.description,
-    content = excluded.content;
+    content = CASE WHEN excluded.content IS NOT NULL AND length(excluded.content) > length(IFNULL(articleEntity.content, '')) THEN excluded.content ELSE articleEntity.content END,
+    pubDate = excluded.pubDate;
 
 markArticleRead:
 UPDATE articleEntity SET isRead = 1 WHERE id = ?;

@@ -7,12 +7,27 @@
     <string name="add">Add</string>
     <string name="dismiss">Dismiss</string>
     <string name="close">Close</string>
+    <string name="cd_back">Navigate up</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_menu">Open menu</string>
+    <string name="cd_clear_search">Clear search query</string>
     
     <!-- Feed List & Navigation -->
     <string name="all_articles">All Articles</string>
     <string name="bookmarks">Bookmarks</string>
     <string name="subscriptions">Subscriptions</string>
     <string name="add_feed">Add Feed</string>
+    <string name="add_custom_feed">Add Custom Feed</string>
+    <string name="feed_suggestions">Feed Suggestions</string>
+    <string name="category_technology">Technology</string>
+    <string name="category_business">Business</string>
+    <string name="category_development">Development</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_science">Science</string>
+    <string name="category_lifestyle">Lifestyle</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_gaming">Gaming</string>
     <string name="rss_feed_url">RSS Feed URL</string>
     
     <!-- Search & Empty States -->
@@ -41,27 +56,7 @@
     <string name="data_storage">Data &amp; Storage</string>
     <string name="data_storage_desc">Manage cache and offline articles</string>
     <string name="about">About</string>
-    <string name="about_desc">App version and information</string>
     <string name="version">Version 1.0.0</string>
-    <string name="behavior">Behavior</string>
-    <string name="behavior_desc">Customize app behavior</string>
-    <string name="manage_feeds">Manage Feeds</string>
-    <string name="manage_feeds_desc">Add, edit, or remove feeds</string>
-    <string name="blocked_keywords">Blocked Keywords</string>
-    <string name="blocked_keywords_desc">Hide articles containing specific words</string>
-    <string name="open_source">Open Source</string>
-    <string name="open_source_desc">View source code and licenses</string>
-    <string name="source_code">Source Code</string>
-    <string name="github">GitHub</string>
-    <string name="save">Save</string>
-    <string name="delete">Delete</string>
-    <string name="edit_feed">Edit Feed</string>
-    <string name="open_website">Open Website</string>
-    <string name="save_for_offline">Save for Offline</string>
-    <string name="save_for_offline_desc">Download articles automatically</string>
-    <string name="reader_mode_default">Reader Mode by Default</string>
-    <string name="reader_mode_default_desc">Always open articles in reader mode</string>
-    <string name="feed_title">Feed Title</string>
     
     <!-- Appearance Settings -->
     <string name="theme">Theme</string>
@@ -83,4 +78,26 @@
     <string name="onboarding_desc_3">Say goodbye to annoying pop-ups and cluttered pages. Tether extracts the pure story for a beautiful, clean reading experience.</string>
     <string name="onboarding_title_4">Read Anywhere, Offline</string>
     <string name="onboarding_desc_4">Your feed is automatically downloaded to your device. Enjoy your articles on a plane, subway, or completely off the grid.</string>
+    
+    <!-- Manage Feeds Settings -->
+    <string name="open_website">Open Website</string>
+    <string name="edit_feed">Edit Feed</string>
+    <string name="delete">Delete</string>
+    <string name="blocked_keywords">Blocked Keywords</string>
+    <string name="blocked_keywords_desc">Hide articles containing specific words</string>
+    <string name="category">Category (Optional)</string>
+    <string name="feed_title">Feed Title</string>
+    <string name="save">Save</string>
+    <string name="feeds">Feeds</string>
+    
+    <string name="manage_feeds">Manage Feeds</string>
+    <string name="manage_feeds_desc">View and organize your subscriptions</string>
+    
+    <!-- Behavior Settings -->
+    <string name="behavior">Behavior</string>
+    <string name="behavior_desc">Reading preferences and offline options</string>
+    <string name="reader_mode_default">Reader Mode Default</string>
+    <string name="reader_mode_default_desc">Open links in reader mode by default</string>
+    <string name="save_for_offline">Save article content on open for offline reading</string>
+    <string name="save_for_offline_desc">Save full articles when opened</string>
 </resources>

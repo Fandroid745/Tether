@@ -12,7 +12,6 @@ plugins {
 allprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
-
     afterEvaluate {
         extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension>("ktlint") {
             debug.set(false)

@@ -1,6 +1,23 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -11,9 +28,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -21,7 +46,6 @@ import com.russhwolf.settings.ObservableSettings
 import com.tether.app.core.designsystem.components.AppDrawer
 import com.tether.app.core.designsystem.theme.NewsReaderTheme
 import com.tether.app.core.domain.model.Article
-import com.tether.app.core.util.SystemBackHandler
 import com.tether.app.core.util.isMobilePlatform
 import com.tether.app.core.util.setTextKmp
 import com.tether.app.feature.feed.AddFeedDialog
@@ -31,36 +55,48 @@ import com.tether.app.feature.feed.FeedListViewModel
 import com.tether.app.feature.feed.ImportOpmlDialog
 import com.tether.app.feature.onboarding.OnboardingScreen
 import com.tether.app.feature.reader.ArticleReaderScreen
+import com.tether.app.feature.settings.AboutScreen
 import com.tether.app.feature.settings.AppearanceScreen
+import com.tether.app.feature.settings.BehaviorScreen
+import com.tether.app.feature.settings.BehaviorViewModel
+import com.tether.app.feature.settings.BlockedKeywordsScreen
+import com.tether.app.feature.settings.ManageFeedsScreen
 import com.tether.app.feature.settings.SettingsScreen
 import com.tether.app.feature.settings.ThemeViewModel
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-enum class AppScreen {
-    ONBOARDING,
-    FEED_LIST,
-    SETTINGS,
-    APPEARANCE,
+sealed interface AppScreen {
+    data object ONBOARDING : AppScreen
+    data object FEED_LIST : AppScreen
+    data object SETTINGS : AppScreen
+    data object APPEARANCE : AppScreen
+    data object MANAGE_FEEDS : AppScreen
+    data object BEHAVIOR : AppScreen
+    data object ABOUT : AppScreen
+    data object KEYWORDS : AppScreen
+    data object FEED_SUGGESTIONS : AppScreen
+    data class READER(val article: Article) : AppScreen
 }
 
 @Composable
 fun App() {
     val themeViewModel: ThemeViewModel = koinInject()
     val feedListViewModel: FeedListViewModel = koinInject()
+    val opmlViewModel: com.tether.app.feature.settings.OpmlViewModel = koinInject()
+    val behaviorViewModel: BehaviorViewModel = koinInject()
     val themeConfig by themeViewModel.themeConfig.collectAsState()
-    var selectedArticle by remember { mutableStateOf<Article?>(null) }
 
     val settings: ObservableSettings = koinInject()
     var hasCompletedOnboarding by remember { mutableStateOf(settings.getBoolean("onboarding_completed", false)) }
 
-    val initialScreen = if (hasCompletedOnboarding || !isMobilePlatform()) AppScreen.FEED_LIST else AppScreen.ONBOARDING
-    val backStack = remember { mutableStateListOf<Any>(initialScreen) }
+    val initialScreen: AppScreen = if (hasCompletedOnboarding || !isMobilePlatform()) AppScreen.FEED_LIST else AppScreen.ONBOARDING
+    val backStack = remember { mutableStateListOf<AppScreen>(initialScreen) }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val feedListUiState by feedListViewModel.uiState.collectAsStateWithLifecycle()
-    val clipboard = LocalClipboard.current
+    val clipboard = LocalClipboardManager.current
 
     var showAddFeedDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
@@ -80,17 +116,10 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            SystemBackHandler(enabled = backStack.size > 1 || selectedArticle != null) {
-                if (selectedArticle != null) {
-                    selectedArticle = null
-                } else {
-                    backStack.removeLastOrNull()
-                }
-            }
 
             ModalNavigationDrawer(
                 drawerState = drawerState,
-                gesturesEnabled = drawerState.isOpen || (backStack.lastOrNull() == AppScreen.FEED_LIST && selectedArticle == null),
+                gesturesEnabled = drawerState.isOpen || backStack.lastOrNull() == AppScreen.FEED_LIST,
                 drawerContent = {
                     AppDrawer(
                         uiState = feedListUiState,
@@ -106,16 +135,14 @@ fun App() {
                             scope.launch { drawerState.close() }
                         },
                         onExportClick = {
-                            feedListViewModel.exportOpml { content ->
+                            opmlViewModel.exportOpml { content ->
                                 opmlExportContent = content
                                 showExportDialog = true
                             }
                             scope.launch { drawerState.close() }
                         },
                         onSettingsClick = {
-                            if (!backStack.contains(AppScreen.SETTINGS)) {
-                                backStack.add(AppScreen.SETTINGS)
-                            }
+                            backStack.add(AppScreen.SETTINGS)
                             scope.launch { drawerState.close() }
                         }
                     )
@@ -124,11 +151,37 @@ fun App() {
                 NavDisplay(
                     backStack = backStack,
                     onBack = {
-                        if (selectedArticle != null) {
-                            selectedArticle = null
-                        } else {
-                            backStack.removeLastOrNull()
-                        }
+                        backStack.removeLastOrNull()
+                    },
+                    transitionSpec = {
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> fullWidth },
+                            animationSpec = tween(300),
+                        ) togetherWith
+                            slideOutHorizontally(
+                                targetOffsetX = { fullWidth -> -fullWidth / 3 },
+                                animationSpec = tween(300),
+                            )
+                    },
+                    popTransitionSpec = {
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> -fullWidth / 3 },
+                            animationSpec = tween(300),
+                        ) togetherWith
+                            slideOutHorizontally(
+                                targetOffsetX = { fullWidth -> fullWidth },
+                                animationSpec = tween(300),
+                            )
+                    },
+                    predictivePopTransitionSpec = {
+                        slideInHorizontally(
+                            initialOffsetX = { fullWidth -> -fullWidth / 3 },
+                            animationSpec = tween(300),
+                        ) togetherWith
+                            slideOutHorizontally(
+                                targetOffsetX = { fullWidth -> fullWidth },
+                                animationSpec = tween(300),
+                            )
                     },
                     entryProvider = { key ->
                         when (key) {
@@ -147,6 +200,9 @@ fun App() {
                                 NavEntry(key) {
                                     SettingsScreen(
                                         onNavigateToAppearance = { backStack.add(AppScreen.APPEARANCE) },
+                                        onNavigateToManageFeeds = { backStack.add(AppScreen.MANAGE_FEEDS) },
+                                        onNavigateToBehavior = { backStack.add(AppScreen.BEHAVIOR) },
+                                        onNavigateToAbout = { backStack.add(AppScreen.ABOUT) },
                                         onBackClick = { backStack.removeLastOrNull() },
                                     )
                                 }
@@ -158,56 +214,66 @@ fun App() {
                                         onBackClick = { backStack.removeLastOrNull() },
                                     )
                                 }
+                            AppScreen.MANAGE_FEEDS ->
+                                NavEntry(key) {
+                                    ManageFeedsScreen(
+                                        viewModel = feedListViewModel,
+                                        onBackClick = { backStack.removeLastOrNull() },
+                                        onNavigateToKeywords = { backStack.add(AppScreen.KEYWORDS) },
+                                    )
+                                }
+                            AppScreen.BEHAVIOR ->
+                                NavEntry(key) {
+                                    BehaviorScreen(
+                                        viewModel = behaviorViewModel,
+                                        onBackClick = { backStack.removeLastOrNull() },
+                                    )
+                                }
+                            AppScreen.ABOUT ->
+                                NavEntry(key) {
+                                    AboutScreen(
+                                        onBackClick = { backStack.removeLastOrNull() },
+                                    )
+                                }
+                            AppScreen.KEYWORDS ->
+                                NavEntry(key) {
+                                    BlockedKeywordsScreen(
+                                        onBackClick = { backStack.removeLastOrNull() },
+                                    )
+                                }
                             AppScreen.FEED_LIST ->
                                 NavEntry(key) {
-                                    AnimatedContent(
-                                        targetState = selectedArticle,
-                                        transitionSpec = {
-                                            if (targetState != null) {
-                                                slideInHorizontally(
-                                                    initialOffsetX = { fullWidth -> fullWidth },
-                                                    animationSpec = tween(300),
-                                                ) togetherWith
-                                                    slideOutHorizontally(
-                                                        targetOffsetX = { fullWidth -> -fullWidth / 3 },
-                                                        animationSpec = tween(300),
-                                                    )
-                                            } else {
-                                                slideInHorizontally(
-                                                    initialOffsetX = { fullWidth -> -fullWidth / 3 },
-                                                    animationSpec = tween(300),
-                                                ) togetherWith
-                                                    slideOutHorizontally(
-                                                        targetOffsetX = { fullWidth -> fullWidth },
-                                                        animationSpec = tween(300),
-                                                    )
-                                            }
+                                    FeedListScreen(
+                                        viewModel = feedListViewModel,
+                                        onArticleClick = { clickedArticle ->
+                                            backStack.add(AppScreen.READER(clickedArticle))
                                         },
-                                    ) { article ->
-                                        if (article == null) {
-                                            FeedListScreen(
-                                                viewModel = feedListViewModel,
-                                                onArticleClick = { clickedArticle ->
-                                                    selectedArticle = clickedArticle
-                                                },
-                                                onSettingsClick = { backStack.add(AppScreen.SETTINGS) },
-                                                onOpenDrawer = { scope.launch { drawerState.open() } },
-                                                onAddFeedClick = { showAddFeedDialog = true },
-                                            )
-                                        } else {
-                                            ArticleReaderScreen(
-                                                article = article,
-                                                onToggleBookmark = { isBookmarked ->
-                                                    feedListViewModel.toggleBookmark(article.id, isBookmarked)
-                                                    // Also update the local state article copy
-                                                    selectedArticle = article.copy(isBookmarked = isBookmarked)
-                                                },
-                                                onBackClick = {
-                                                    selectedArticle = null
-                                                },
-                                            )
+                                        onOpenDrawer = { scope.launch { drawerState.open() } },
+                                        onAddFeedClick = { showAddFeedDialog = true },
+                                        onFeedSuggestionsClick = { backStack.add(AppScreen.FEED_SUGGESTIONS) },
+                                    )
+                                }
+                            AppScreen.FEED_SUGGESTIONS ->
+                                NavEntry(key) {
+                                    com.tether.app.feature.feed.FeedSuggestionsScreen(
+                                        onBackClick = { backStack.removeLastOrNull() },
+                                        onAddFeed = { url ->
+                                            feedListViewModel.addFeed(url)
+                                            backStack.removeLastOrNull()
                                         }
-                                    }
+                                    )
+                                }
+                            is AppScreen.READER ->
+                                NavEntry(key) {
+                                    ArticleReaderScreen(
+                                        article = key.article,
+                                        onToggleBookmark = { isBookmarked ->
+                                            feedListViewModel.toggleBookmark(key.article.id, isBookmarked)
+                                        },
+                                        onBackClick = {
+                                            backStack.removeLastOrNull()
+                                        },
+                                    )
                                 }
                             else -> error("Unknown route")
                         }
@@ -229,7 +295,7 @@ fun App() {
                 ImportOpmlDialog(
                     onDismiss = { showImportDialog = false },
                     onConfirm = { opmlText ->
-                        feedListViewModel.importOpml(opmlText)
+                        opmlViewModel.importOpml(opmlText)
                         showImportDialog = false
                     },
                 )

@@ -1,54 +1,93 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package com.tether.app.core.util
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.Clipboard
 import kotlinx.datetime.*
 import kotlinx.datetime.format.*
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 expect fun isMobilePlatform(): Boolean
 
 fun parseRssDateStringToMillis(dateStr: String): Long {
-    return try {
-        val format =
-            DateTimeComponents.Format {
-                byUnicodePattern("EEE, dd MMM yyyy HH:mm:ss Z")
+    try {
+        return Instant.parse(dateStr).toEpochMilliseconds()
+    } catch (e: Exception) {}
+
+    try {
+        val noWeekDay = if (dateStr.contains(",")) dateStr.substringAfter(",").trim() else dateStr.trim()
+        val parts = noWeekDay.replace(Regex("\\s+"), " ").split(" ")
+        if (parts.size >= 4) {
+            val day = parts[0].toInt()
+            val monthStr = parts[1].lowercase()
+            val month = when {
+                monthStr.startsWith("jan") -> 1
+                monthStr.startsWith("feb") -> 2
+                monthStr.startsWith("mar") -> 3
+                monthStr.startsWith("apr") -> 4
+                monthStr.startsWith("may") -> 5
+                monthStr.startsWith("jun") -> 6
+                monthStr.startsWith("jul") -> 7
+                monthStr.startsWith("aug") -> 8
+                monthStr.startsWith("sep") -> 9
+                monthStr.startsWith("oct") -> 10
+                monthStr.startsWith("nov") -> 11
+                monthStr.startsWith("dec") -> 12
+                else -> 1
             }
-        val components = DateTimeComponents.parse(dateStr.trim(), format)
-        components.toInstantUsingOffset().toEpochMilliseconds()
-    } catch (e: Exception) {
-        try {
-            val format2 =
-                DateTimeComponents.Format {
-                    byUnicodePattern("EEE, d MMM yyyy HH:mm:ss Z")
-                }
-            val components2 = DateTimeComponents.parse(dateStr.trim(), format2)
-            components2.toInstantUsingOffset().toEpochMilliseconds()
-        } catch (e2: Exception) {
-            try {
-                val format3 =
-                    DateTimeComponents.Format {
-                        byUnicodePattern("EEE, dd MMM yyyy HH:mm:ss z")
-                    }
-                val components3 = DateTimeComponents.parse(dateStr.trim(), format3)
-                components3.toInstantUsingOffset().toEpochMilliseconds()
-            } catch (e3: Exception) {
-                try {
-                    val format4 =
-                        DateTimeComponents.Format {
-                            byUnicodePattern("EEE, d MMM yyyy HH:mm:ss z")
-                        }
-                    val components4 = DateTimeComponents.parse(dateStr.trim(), format4)
-                    components4.toInstantUsingOffset().toEpochMilliseconds()
-                } catch (e4: Exception) {
-                    try {
-                        Instant.parse(dateStr.trim()).toEpochMilliseconds()
-                    } catch (e5: Exception) {
-                        Clock.System.now().toEpochMilliseconds()
-                    }
+            val year = parts[2].toInt()
+            val timeParts = parts[3].split(":")
+            val hour = timeParts[0].toInt()
+            val minute = timeParts[1].toInt()
+            val second = if (timeParts.size > 2) timeParts[2].toInt() else 0
+            
+            val offsetStr = if (parts.size > 4) parts[4] else "+0000"
+            
+            val isoString = "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}T${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}Z"
+            
+            var millis = Instant.parse(isoString).toEpochMilliseconds()
+            
+            if (offsetStr.length >= 5 && (offsetStr.startsWith("+") || offsetStr.startsWith("-"))) {
+                val sign = if (offsetStr.startsWith("+")) -1 else 1
+                val hours = offsetStr.substring(1, 3).toIntOrNull() ?: 0
+                val mins = offsetStr.substring(3, 5).toIntOrNull() ?: 0
+                millis += sign * (hours * 3600000L + mins * 60000L)
+            } else {
+                when (offsetStr) {
+                    "EST" -> millis += 5 * 3600000L
+                    "EDT" -> millis += 4 * 3600000L
+                    "CST" -> millis += 6 * 3600000L
+                    "CDT" -> millis += 5 * 3600000L
+                    "MST" -> millis += 7 * 3600000L
+                    "MDT" -> millis += 6 * 3600000L
+                    "PST" -> millis += 8 * 3600000L
+                    "PDT" -> millis += 7 * 3600000L
                 }
             }
+            return millis
         }
-    }
+    } catch (e: Exception) {}
+    
+    return Clock.System.now().toEpochMilliseconds()
 }
 
 fun formatMillisToDateString(millis: Long): String {
@@ -81,4 +120,4 @@ expect fun SystemBackHandler(
     onBack: () -> Unit,
 )
 
-expect suspend fun Clipboard.setTextKmp(text: String)
+expect suspend fun androidx.compose.ui.platform.ClipboardManager.setTextKmp(text: String)

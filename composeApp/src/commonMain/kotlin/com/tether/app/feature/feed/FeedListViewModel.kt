@@ -1,7 +1,29 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package com.tether.app.feature.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.russhwolf.settings.ObservableSettings
+import com.russhwolf.settings.coroutines.getStringFlow
 import com.tether.app.core.domain.model.Article
 import com.tether.app.core.domain.model.Feed
 import com.tether.app.core.domain.repository.FeedRepository
@@ -9,9 +31,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 data class FeedListUiState(
     val feeds: List<Feed> = emptyList(),
@@ -21,18 +45,24 @@ data class FeedListUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val searchQuery: String = "",
+    val sortAscending: Boolean = false,
 )
 
 class FeedListViewModel(
     private val feedRepository: FeedRepository,
+    private val settings: ObservableSettings,
 ) : ViewModel() {
-    private val _isLoading = MutableStateFlow(false)
-    private val _error = MutableStateFlow<String?>(null)
     private val _selectedFeedId = MutableStateFlow<Long?>(null)
     private val _showBookmarkedOnly = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(false)
+    private val _error = MutableStateFlow<String?>(null)
     private val _searchQuery = MutableStateFlow("")
-    private val _blockedKeywords = MutableStateFlow<List<String>>(emptyList())
-    val blockedKeywords: StateFlow<List<String>> = _blockedKeywords
+    private val _sortAscending = MutableStateFlow(false)
+
+    private val blockedKeywords: StateFlow<List<String>> =
+        settings.getStringFlow("blocked_keywords", "")
+            .map { it.split(",").map { kw -> kw.trim() }.filter { kw -> kw.isNotEmpty() } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val uiState: StateFlow<FeedListUiState> =
         combine(
@@ -43,7 +73,8 @@ class FeedListViewModel(
             _isLoading,
             _error,
             _searchQuery,
-            _blockedKeywords,
+            blockedKeywords,
+            _sortAscending,
         ) { values ->
             @Suppress("UNCHECKED_CAST")
             val feeds = values[0] as List<Feed>
@@ -55,9 +86,9 @@ class FeedListViewModel(
             val isLoading = values[4] as Boolean
             val error = values[5] as String?
             val searchQuery = values[6] as String
-            
             @Suppress("UNCHECKED_CAST")
-            val blockedKeywords = values[7] as List<String>
+            val currentBlocked = values[7] as List<String>
+            val sortAscending = values[8] as Boolean
 
             var filteredArticles =
                 if (showBookmarkedOnly) {
@@ -68,6 +99,13 @@ class FeedListViewModel(
                     articles.filter { it.feedId == selectedFeed }
                 }
 
+            if (currentBlocked.isNotEmpty()) {
+                filteredArticles = filteredArticles.filter { article ->
+                    val combinedText = "${article.title} ${article.description}".lowercase()
+                    !currentBlocked.any { keyword -> combinedText.contains(keyword.lowercase()) }
+                }
+            }
+
             if (searchQuery.isNotBlank()) {
                 filteredArticles =
                     filteredArticles.filter {
@@ -75,18 +113,14 @@ class FeedListViewModel(
                             it.description.contains(searchQuery, ignoreCase = true)
                     }
             }
-
-            if (blockedKeywords.isNotEmpty()) {
-                filteredArticles =
-                    filteredArticles.filter { article ->
-                        blockedKeywords.none { keyword ->
-                            article.title.contains(keyword as CharSequence, ignoreCase = true) ||
-                                article.description.contains(keyword as CharSequence, ignoreCase = true)
-                        }
-                    }
+            
+            if (sortAscending) {
+                filteredArticles = filteredArticles.sortedBy { it.pubDate }
+            } else {
+                filteredArticles = filteredArticles.sortedByDescending { it.pubDate }
             }
-
-            FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery)
+            
+            FeedListUiState(feeds, filteredArticles, selectedFeed, showBookmarkedOnly, isLoading, error, searchQuery, sortAscending)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -128,11 +162,6 @@ class FeedListViewModel(
         }
     }
 
-    fun deleteFeed(feedId: Long) {
-        viewModelScope.launch {
-            feedRepository.deleteFeed(feedId)
-        }
-    }
 
     fun markArticleAsRead(articleId: Long) {
         viewModelScope.launch {
@@ -149,34 +178,37 @@ class FeedListViewModel(
         }
     }
 
-    fun importOpml(opmlContent: String) {
+
+    fun deleteFeed(feedId: Long) {
         viewModelScope.launch {
-            _isLoading.update { true }
-            _error.update { null }
-            val result = feedRepository.importOpml(opmlContent)
-            if (result.isFailure) {
-                _error.update { "Failed to import OPML: ${result.exceptionOrNull()?.message}" }
+            feedRepository.deleteFeed(feedId)
+            if (_selectedFeedId.value == feedId) {
+                _selectedFeedId.value = null
             }
-            _isLoading.update { false }
         }
     }
 
-    fun exportOpml(onExport: (String) -> Unit) {
+    fun updateFeed(id: Long, title: String, url: String, category: String) {
         viewModelScope.launch {
-            val content = feedRepository.exportOpml()
-            onExport(content)
+            feedRepository.updateFeed(id, title, url, category)
         }
     }
+
 
     fun clearError() {
         _error.update { null }
     }
 
-    fun addBlockedKeyword(keyword: String) {
-        _blockedKeywords.update { it + keyword }
+    fun deleteOldArticles() {
+        viewModelScope.launch {
+            // Delete articles older than 30 days
+            val thirtyDaysInMillis = 30L * 24 * 60 * 60 * 1000
+            val threshold = Clock.System.now().toEpochMilliseconds() - thirtyDaysInMillis
+            feedRepository.deleteOldArticles(threshold)
+        }
     }
 
-    fun removeBlockedKeyword(keyword: String) {
-        _blockedKeywords.update { it - keyword }
+    fun toggleSortOrder() {
+        _sortAscending.update { !it }
     }
 }

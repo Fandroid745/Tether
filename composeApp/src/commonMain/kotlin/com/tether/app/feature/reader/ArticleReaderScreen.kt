@@ -1,26 +1,77 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app.feature.reader
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.russhwolf.settings.ObservableSettings
+import com.russhwolf.settings.set
 import com.tether.app.core.domain.model.Article
 import com.tether.app.core.domain.model.ThemeMode
 import com.tether.app.core.util.rememberShareHandler
@@ -38,8 +89,18 @@ fun ArticleReaderScreen(
     articleReaderViewModel: ArticleReaderViewModel = koinInject(),
 ) {
     val themeConfig by themeViewModel.themeConfig.collectAsStateWithLifecycle()
-    var isReaderMode by remember(article.id) { mutableStateOf(true) }
+    val settings: ObservableSettings = koinInject()
+    var isReaderMode by remember(article.id) {
+        mutableStateOf(
+            settings.getBoolean(
+                "reader_mode_default",
+                true
+            )
+        )
+    }
     var isBookmarked by remember(article.id) { mutableStateOf(article.isBookmarked) }
+    var fontSize by remember { mutableIntStateOf(settings.getInt("reader_font_size", 18)) }
+    var showFontDialog by remember { mutableStateOf(false) }
 
     val shareHandler = rememberShareHandler()
 
@@ -49,9 +110,14 @@ fun ArticleReaderScreen(
             TopAppBar(
                 title = { },
                 navigationIcon = {
-                    FilledIconButton(onClick = onBackClick, modifier = Modifier.padding(start = 8.dp)) {
+                    FilledIconButton(
+                        onClick = onBackClick,
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
+                },
+                actions = {
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
@@ -59,6 +125,68 @@ fun ArticleReaderScreen(
                     ),
             )
         },
+        bottomBar = {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shadowElevation = 8.dp,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        IconButton(
+                            onClick = {
+                                isReaderMode = !isReaderMode
+                                settings["reader_mode_default"] = isReaderMode
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isReaderMode) Icons.Default.Language else Icons.AutoMirrored.Filled.Article,
+                                contentDescription = "Toggle Reader Mode",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(
+                            onClick = { },
+                        ) {
+                            Icon(
+                                Icons.Default.FormatSize,
+                                contentDescription = "Font Size",
+                                tint = LocalContentColor.current
+                            )
+                        }
+
+                        IconButton(
+                            onClick = {
+                                isBookmarked = !isBookmarked
+                                onToggleBookmark(isBookmarked)
+                            },
+                        ) {
+                            Icon(
+                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
+                                contentDescription = "Bookmark",
+                                tint = if (isBookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                            )
+                        }
+
+                        FloatingActionButton(
+                            onClick = { shareHandler(article.link) },
+                            modifier = Modifier.size(48.dp),
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            elevation = FloatingActionButtonDefaults.elevation(0.dp),
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = "Share")
+                        }
+                    }
+                }
+            }
+        }
     ) { padding ->
         Column(
             modifier =
@@ -71,29 +199,17 @@ fun ArticleReaderScreen(
             val extractedContent = (extractionState as? ExtractionState.Success)?.content
             val isExtracting = extractionState is ExtractionState.Extracting
 
-            var isWebViewLoading by remember { mutableStateOf(true) }
-
-            val infiniteTransition = rememberInfiniteTransition()
-            val rotationAngle by infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(1000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart,
-                    ),
-            )
-
-            LaunchedEffect(article.id) {
-                isWebViewLoading = true
-                kotlinx.coroutines.delay(800) // Mask the native WebView render flash
-                isWebViewLoading = false
-            }
-
             LaunchedEffect(isReaderMode, article.id) {
                 if (isReaderMode) {
-                    val localContent = article.content.takeIf { !it.isNullOrBlank() } ?: article.description
-                    articleReaderViewModel.extractArticleContent(article.link, localContent)
+                    val localContent =
+                        article.content.takeIf { !it.isNullOrBlank() } ?: article.description
+                    val saveForOffline = settings.getBoolean("behavior_save_for_offline", false)
+                    articleReaderViewModel.extractArticleContent(
+                        article.id,
+                        article.link,
+                        localContent,
+                        saveForOffline
+                    )
                 }
             }
 
@@ -125,8 +241,8 @@ fun ArticleReaderScreen(
             val rawHtml =
                 if (isReaderMode) {
                     extractedContent ?: article.content.takeIf { !it.isNullOrBlank() }
-                        ?: article.description.takeIf { !it.isNullOrBlank() }
-                        ?: "<p><i>This feed provided no content or summary.</i></p>"
+                    ?: article.description.takeIf { !it.isNullOrBlank() }
+                    ?: "<p><i>This feed provided no content or summary.</i></p>"
                 } else {
                     article.link
                 }
@@ -146,7 +262,7 @@ fun ArticleReaderScreen(
                                 padding-bottom: 120px;
                                 color: $textColor; 
                                 background-color: $bgColor; 
-                                font-size: 18px;
+                                font-size: ${fontSize}px;
                                 margin: 0;
                             }
                             img, iframe, video { max-width: 100%; height: auto; border-radius: 8px; margin-top: 16px; margin-bottom: 16px; }
@@ -159,6 +275,7 @@ fun ArticleReaderScreen(
                         </style>
                     </head>
                     <body>
+                        <h1>${article.title}</h1>
                         $rawHtml
                     </body>
                     </html>
@@ -172,63 +289,66 @@ fun ArticleReaderScreen(
                     contentHtml = contentHtml,
                     isWebViewMode = !isReaderMode,
                     themeConfig = themeConfig,
-                    modifier = Modifier.fillMaxSize(),
-                )
-
-                // Material 3 Expressive Floating Toolbar
-                Surface(
                     modifier =
                         Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 32.dp, start = 16.dp, end = 16.dp),
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 8.dp,
+                            .fillMaxSize()
+                            .offset(x = if (isExtracting) 10000.dp else 0.dp),
+                )
+
+                if (isExtracting) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 4.dp,
+                            strokeCap = StrokeCap.Round,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (showFontDialog) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = { showFontDialog = false },
+                sheetState = sheetState,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp)
+                        .padding(bottom = 32.dp),
                 ) {
+                    Text(
+                        text = "Text Size",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            FilledTonalIconToggleButton(
-                                checked = isReaderMode,
-                                onCheckedChange = { isReaderMode = true },
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.Article, contentDescription = "Reader View")
-                            }
-                            FilledTonalIconToggleButton(
-                                checked = !isReaderMode,
-                                onCheckedChange = { isReaderMode = false },
-                            ) {
-                                Icon(Icons.Default.Language, contentDescription = "Web View")
-                            }
-                        }
-
-                        IconButton(
-                            onClick = {
-                                isBookmarked = !isBookmarked
-                                onToggleBookmark(isBookmarked)
+                        Text("A", style = MaterialTheme.typography.titleSmall)
+                        Slider(
+                            value = fontSize.toFloat(),
+                            onValueChange = {
+                                fontSize = it.toInt()
+                                settings["reader_font_size"] = fontSize
                             },
-                        ) {
-                            Icon(
-                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
-                                contentDescription = "Bookmark",
-                                tint = if (isBookmarked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                            )
-                        }
-
-                        FloatingActionButton(
-                            onClick = { shareHandler(article.link) },
-                            modifier = Modifier.size(48.dp),
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            elevation = FloatingActionButtonDefaults.elevation(0.dp),
-                        ) {
-                            Icon(Icons.Default.Share, contentDescription = "Share")
-                        }
+                            valueRange = 12f..32f,
+                            steps = 20,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("A", style = MaterialTheme.typography.titleLarge)
                     }
                 }
             }

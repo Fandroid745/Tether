@@ -1,3 +1,21 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app.core.data.repository
 
 import app.cash.sqldelight.coroutines.asFlow
@@ -32,6 +50,7 @@ class FeedRepositoryImpl(
                         link = it.link,
                         description = it.description,
                         unreadCount = it.unreadCount?.toInt() ?: 0,
+                        category = it.category,
                     )
                 }
             }
@@ -66,7 +85,7 @@ class FeedRepositoryImpl(
                 val link = channel.link ?: resolvedUrl
                 val description = channel.description ?: ""
 
-                database.rssDatabaseQueries.insertFeed(title, resolvedUrl, link, description)
+                database.rssDatabaseQueries.insertFeed(title, resolvedUrl, link, description, null)
                 val feedEntity = database.rssDatabaseQueries.selectFeedByUrl(resolvedUrl).executeAsOne()
 
                 val domainFeed =
@@ -77,12 +96,15 @@ class FeedRepositoryImpl(
                         link = feedEntity.link,
                         description = feedEntity.description,
                         unreadCount = 0,
+                        category = feedEntity.category,
                     )
 
                 // Initial Sync
                 syncFeed(domainFeed)
 
                 Result.success(domainFeed)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Result.failure(e)
             }
@@ -91,6 +113,11 @@ class FeedRepositoryImpl(
     override suspend fun deleteFeed(feedId: Long) =
         withContext(ioDispatcher) {
             database.rssDatabaseQueries.deleteFeed(feedId)
+        }
+
+    override suspend fun updateFeed(id: Long, title: String, url: String, category: String) =
+        withContext(ioDispatcher) {
+            database.rssDatabaseQueries.updateFeed(title, url, category.ifBlank { null }, id)
         }
 
     override suspend fun syncFeed(feed: Feed): Result<Unit> =
@@ -122,6 +149,8 @@ class FeedRepositoryImpl(
                     }
                 }
                 Result.success(Unit)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Result.failure(e)
             }
@@ -140,6 +169,7 @@ class FeedRepositoryImpl(
                             link = feed.link,
                             description = feed.description,
                             unreadCount = 0,
+                            category = feed.category,
                         ),
                     )
                 }
@@ -203,6 +233,18 @@ class FeedRepositoryImpl(
             builder.appendLine("</opml>")
             builder.toString()
         }
+
+    override suspend fun deleteOldArticles(thresholdMillis: Long) {
+        withContext(ioDispatcher) {
+            database.rssDatabaseQueries.deleteOldArticles(thresholdMillis)
+        }
+    }
+
+    override suspend fun updateArticleContent(articleId: Long, content: String) {
+        withContext(ioDispatcher) {
+            database.rssDatabaseQueries.updateArticleContent(content, articleId)
+        }
+    }
 
     private fun ArticleEntity.toDomainModel() =
         Article(

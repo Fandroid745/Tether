@@ -1,3 +1,21 @@
+/*
+ *
+ *  *  Copyright (c) 2026 Dhanush Sugganahalli <dhanush41230@gmail.com>
+ *  *
+ *  *  This program is free software; you can redistribute it and/or modify it under
+ *  *  the terms of the GNU General Public License as published by the Free Software
+ *  *  Foundation; either version 3 of the License, or (at your option) any later
+ *  *  version.
+ *  *
+ *  *  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ *  *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ *  *  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *  *
+ *  *  You should have received a copy of the GNU General Public License along with
+ *  *  this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 package com.tether.app.core.network
 
 import com.tether.app.core.network.model.RssFeed
@@ -19,32 +37,14 @@ class RssFetcher(private val client: HttpClient) {
         val response = client.get(url)
         var bodyText = response.bodyAsText()
 
-        // If it's an Atom feed, translate its tags to RSS 2.0 format on the fly
-        if (bodyText.contains("<feed") && !bodyText.contains("<rss")) {
-            bodyText = bodyText
-                .replace(Regex("<feed[^>]*>"), "<rss><channel>")
-                .replace("</feed>", "</channel></rss>")
-                .replace(Regex("<entry[^>]*>"), "<item>")
-                .replace("</entry>", "</item>")
-                .replace(Regex("<published[^>]*>"), "<pubDate>")
-                .replace("</published>", "</pubDate>")
+        // Pre-process XML to bypass strict namespace parsing issues in xmlutil
+        bodyText =
+            bodyText.replace(Regex("<content:encoded[^>]*>"), "<contentEncoded>")
+                .replace("</content:encoded>", "</contentEncoded>")
+                .replace(Regex("<dc:date[^>]*>"), "<pubDate>")
+                .replace("</dc:date>", "</pubDate>")
                 .replace(Regex("<updated[^>]*>"), "<pubDate>")
                 .replace("</updated>", "</pubDate>")
-                .replace(Regex("<summary[^>]*>"), "<description>")
-                .replace("</summary>", "</description>")
-                .replace(Regex("<content[^>]*>"), "<contentEncoded>")
-                .replace("</content>", "</contentEncoded>")
-            
-            // For link, Atom uses <link href="url"/> instead of <link>url</link>
-            bodyText = bodyText.replace(Regex("""<link[^>]*href=["']([^"']+)["'][^>]*>""")) { matchResult ->
-                "<link>${matchResult.groupValues[1]}</link>"
-            }
-        } else {
-            // Pre-process XML to bypass strict namespace parsing issues in xmlutil
-            bodyText =
-                bodyText.replace(Regex("<content:encoded[^>]*>"), "<contentEncoded>")
-                    .replace("</content:encoded>", "</contentEncoded>")
-        }
 
         return xmlFormat.decodeFromString(RssFeed.serializer(), bodyText)
     }
@@ -100,8 +100,8 @@ class RssFetcher(private val client: HttpClient) {
 
     suspend fun fetchHtml(url: String): String {
         return client.get(url) {
-            header(io.ktor.http.HttpHeaders.UserAgent, "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
-            header(io.ktor.http.HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
+            header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
         }.bodyAsText()
     }
 }
