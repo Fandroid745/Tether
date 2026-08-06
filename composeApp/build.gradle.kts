@@ -108,14 +108,14 @@ kotlin {
 }
 
 android {
-    namespace = "com.tether.app"
+    namespace = "com.fandroid745.tether"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
     sourceSets["main"].res.srcDirs("src/androidMain/res")
 
     defaultConfig {
-        applicationId = "com.tether.app"
+        applicationId = "com.fandroid745.tether"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -143,7 +143,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "com.tether.app.MainKt"
+        mainClass = "com.fandroid745.tether.MainKt"
 
         nativeDistributions {
             targetFormats(
@@ -151,7 +151,7 @@ compose.desktop {
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb,
             )
-            packageName = "com.tether.app"
+            packageName = "com.fandroid745.tether"
             packageVersion = "1.0.0"
         }
     }
@@ -160,7 +160,7 @@ compose.desktop {
 sqldelight {
     databases {
         create("RssDatabase") {
-            packageName.set("com.tether.app.database")
+            packageName.set("com.fandroid745.tether.database")
             dialect("app.cash.sqldelight:sqlite-3-35-dialect:2.0.2")
         }
     }
