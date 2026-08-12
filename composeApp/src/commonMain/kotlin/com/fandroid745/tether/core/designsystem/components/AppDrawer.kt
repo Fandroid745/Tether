@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,12 +82,13 @@ fun AppDrawer(
                 Modifier
                     .fillMaxHeight()
                     .width(320.dp)
+                    .navigationBarsPadding()
                     .padding(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(Res.string.app_name),
@@ -101,7 +103,7 @@ fun AppDrawer(
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
-                        Icons.Default.Settings, 
+                        Icons.Default.Settings,
                         contentDescription = "Settings",
                         modifier = Modifier.size(20.dp),
                     )
@@ -189,10 +191,11 @@ fun AppDrawer(
                                         }
                                     },
                                     modifier = Modifier.size(24.dp),
-                                    colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                    )
+                                    colors =
+                                        IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        ),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
@@ -207,8 +210,6 @@ fun AppDrawer(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-
 
             Spacer(modifier = Modifier.weight(1f))
 

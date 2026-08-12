@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,12 +71,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.russhwolf.settings.ObservableSettings
-import com.russhwolf.settings.set
 import com.fandroid745.tether.core.domain.model.Article
 import com.fandroid745.tether.core.domain.model.ThemeMode
 import com.fandroid745.tether.core.util.rememberShareHandler
 import com.fandroid745.tether.feature.settings.ThemeViewModel
+import com.russhwolf.settings.ObservableSettings
+import com.russhwolf.settings.set
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,8 +95,8 @@ fun ArticleReaderScreen(
         mutableStateOf(
             settings.getBoolean(
                 "reader_mode_default",
-                true
-            )
+                true,
+            ),
         )
     }
     var isBookmarked by remember(article.id) { mutableStateOf(article.isBookmarked) }
@@ -112,7 +113,7 @@ fun ArticleReaderScreen(
                 navigationIcon = {
                     FilledIconButton(
                         onClick = onBackClick,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier.padding(start = 8.dp),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
@@ -127,8 +128,12 @@ fun ArticleReaderScreen(
         },
         bottomBar = {
             Box(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -144,12 +149,12 @@ fun ArticleReaderScreen(
                             onClick = {
                                 isReaderMode = !isReaderMode
                                 settings["reader_mode_default"] = isReaderMode
-                            }
+                            },
                         ) {
                             Icon(
                                 imageVector = if (isReaderMode) Icons.Default.Language else Icons.AutoMirrored.Filled.Article,
                                 contentDescription = "Toggle Reader Mode",
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                         IconButton(
@@ -158,7 +163,7 @@ fun ArticleReaderScreen(
                             Icon(
                                 Icons.Default.FormatSize,
                                 contentDescription = "Font Size",
-                                tint = LocalContentColor.current
+                                tint = LocalContentColor.current,
                             )
                         }
 
@@ -186,7 +191,7 @@ fun ArticleReaderScreen(
                     }
                 }
             }
-        }
+        },
     ) { padding ->
         Column(
             modifier =
@@ -208,7 +213,7 @@ fun ArticleReaderScreen(
                         article.id,
                         article.link,
                         localContent,
-                        saveForOffline
+                        saveForOffline,
                     )
                 }
             }
@@ -241,8 +246,8 @@ fun ArticleReaderScreen(
             val rawHtml =
                 if (isReaderMode) {
                     extractedContent ?: article.content.takeIf { !it.isNullOrBlank() }
-                    ?: article.description.takeIf { !it.isNullOrBlank() }
-                    ?: "<p><i>This feed provided no content or summary.</i></p>"
+                        ?: article.description.takeIf { !it.isNullOrBlank() }
+                        ?: "<p><i>This feed provided no content or summary.</i></p>"
                 } else {
                     article.link
                 }
@@ -321,10 +326,11 @@ fun ArticleReaderScreen(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp)
-                        .padding(bottom = 32.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp)
+                            .padding(bottom = 32.dp),
                 ) {
                     Text(
                         text = "Text Size",

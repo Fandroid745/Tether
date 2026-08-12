@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -117,12 +118,13 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val skipAlpha by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (pagerState.currentPage != onboardingPages.lastIndex) 1f else 0f
+                    targetValue = if (pagerState.currentPage != onboardingPages.lastIndex) 1f else 0f,
                 )
                 TextButton(
                     onClick = onFinishOnboarding,
@@ -146,7 +148,7 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
                                 )
                             }
                         val width by androidx.compose.animation.core.animateDpAsState(
-                            targetValue = if (pagerState.currentPage == iteration) 24.dp else 8.dp
+                            targetValue = if (pagerState.currentPage == iteration) 24.dp else 8.dp,
                         )
                         Box(
                             modifier =
@@ -160,7 +162,7 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
                 }
 
                 androidx.compose.animation.AnimatedContent(
-                    targetState = pagerState.currentPage == onboardingPages.lastIndex
+                    targetState = pagerState.currentPage == onboardingPages.lastIndex,
                 ) { isLastPage ->
                     if (isLastPage) {
                         Button(onClick = onFinishOnboarding) {
@@ -189,7 +191,7 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
         ) { page ->
             val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
             val scale = 1f - (kotlin.math.abs(pageOffset) * 0.2f).coerceIn(0f, 1f)
-            
+
             Column(
                 modifier =
                     Modifier
@@ -201,12 +203,13 @@ fun OnboardingScreen(onFinishOnboarding: () -> Unit) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.size(160.dp)
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                            alpha = scale
-                        }
+                    modifier =
+                        Modifier.size(160.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = scale
+                            },
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
