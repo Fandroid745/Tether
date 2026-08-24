@@ -9,13 +9,9 @@ Tether is a minimal, offline-first RSS reader developed with Kotlin Multiplatfor
 * **Organization & Portability:** Keep track of important articles with local bookmarking and read-status tracking. When you want to back up or move your data, standard OPML feed import and export are fully supported.
 * **Desktop-Optimized UI:** While the mobile experience is streamlined for touch, the Desktop application takes full advantage of larger screens with adaptive split-screen layouts and custom floating toolbars.
 
-## Technical Details
-Tether is a modern Kotlin Multiplatform project utilizing the following stack:
-* **UI Framework:** Compose Multiplatform (Jetpack Compose)
-* **Architecture Design:** MVVM (Model-View-ViewModel)
-* **Network & Data:** Ktor Client for network requests and SQLDelight (SQLite) for the local offline-first database cache
-* **Dependency Management:** Koin
-* **Content Extraction:** Readability4J and Jsoup
+## Get from
+[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=com.fandroid745.tether)
+
 
 ## License
 Tether is licensed under the GPL-3.0 License. See the `LICENSE` file for more details.
