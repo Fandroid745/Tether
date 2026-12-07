@@ -153,6 +153,9 @@ compose.desktop {
             )
             packageName = "com.fandroid745.tether"
             packageVersion = "1.0.0"
+            linux {
+                packageName = "tether"
+            }
         }
     }
 }
