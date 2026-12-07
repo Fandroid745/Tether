@@ -35,4 +35,4 @@ To try the main features, add an RSS feed, refresh it, open an article in Reader
 Compose Desktop creates a native installer for the operating system where the command runs. On Windows, run `.\gradlew.bat :composeApp:packageDistributionForCurrentOS`; on macOS, run `./gradlew :composeApp:packageDistributionForCurrentOS`. Installers are generated under `composeApp/build/compose/binaries/main/` as an `.msi` on Windows or `.dmg` on macOS. Android is available through the Google Play link above.
 
 ## License
-Tether is licensed under the GPL-3.0 License. See the `LICENSE` file for more details.
+Tether is licensed under the MIT License. See the `LICENSE` file for more details.
